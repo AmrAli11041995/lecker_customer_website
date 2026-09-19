@@ -5,6 +5,7 @@ import { environment } from '../../../../environments/environment.development';
 import { ApiResponse } from '../../../shared/models/apiResponse.model';
 import { Copoun } from '../models/copoun.model';
 import { HttpClient } from '@angular/common/http';
+import { ProductService } from '../../products/services/product.service';
 
 @Injectable({
   providedIn: 'root'
@@ -15,7 +16,7 @@ export class CartService {
   private cartSubject = new BehaviorSubject<Cart>(this.getInitialCart());
   public cart$ = this.cartSubject.asObservable();
 
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient ,private productService:ProductService ) {
 
   }
   private getInitialCart(): Cart {
@@ -24,6 +25,7 @@ export class CartService {
       if (raw) {
         const cart: Cart = JSON.parse(raw);
         cart.items = cart.items || [];
+
         this.calculateTotals(cart);
         return cart;
       }
@@ -60,6 +62,7 @@ export class CartService {
       cart.items.push(newItem);
     }
 
+    
     this.calculateTotals(cart);
     this.persist(cart);
     this.cartSubject.next(cart);
@@ -104,7 +107,7 @@ export class CartService {
     return false;
   }
 
-  private calculateTotals(cart: Cart): void {
+  calculateTotals(cart: Cart): void {
     cart.subtotal = cart.items.reduce((sum, item) => sum + item.subtotal, 0);
     cart.shipping = cart.subtotal > 50 ? 0 : 0; // Free shipping over $50
     cart.total = cart.subtotal + cart.shipping;

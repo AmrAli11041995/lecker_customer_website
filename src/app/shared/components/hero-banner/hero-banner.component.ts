@@ -67,16 +67,16 @@ export class HeroBannerComponent implements OnInit, OnDestroy {
   getPosts() {
     this.postService.GetPosts().subscribe((res) => {
       console.log(res);
-      ;
       this.posts = res.data;
       if (this.posts.length > 0) {
-        let bannerPosttemp: any = this.posts[0];
-        console.log(this.bannerPost);
+        // let bannerPosttemp: any = this.posts[0];
         let now = new Date();
+        let bannerPosttemp: any = this.posts.find((x: any)=>new Date((x.expirationDate))> now);
+        console.log(this.bannerPost);
         let endDate = new Date(bannerPosttemp?.expirationDate);
         if (now < endDate) {
           let diff = this.getDateDiff(now, endDate);
-          this.bannerPost = this.posts[0];
+          this.bannerPost = bannerPosttemp;
           this.countdown.seconds = diff.seconds;
           this.countdown.minutes = diff.minutes;
           this.countdown.hours = diff.hours;

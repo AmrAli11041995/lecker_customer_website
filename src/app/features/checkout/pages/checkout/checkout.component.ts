@@ -11,6 +11,7 @@ import { CheckoutService } from '../../services/checkout.service';
 import { ApiResponse } from '../../../../shared/models/apiResponse.model';
 import { Copoun } from '../../../cart/models/copoun.model';
 import { TranslateService } from '@ngx-translate/core';
+import { ProductService } from '../../../products/services/product.service';
 
 @Component({
   selector: 'app-checkout',
@@ -39,6 +40,7 @@ export class CheckoutComponent implements OnInit {
   appliedCopounToggle: boolean = false;
   constructor(
     private cartService: CartService,
+    private productService: ProductService,
     private checkoutService: CheckoutService,
     private toastService: ToastService,
     private router: Router,
@@ -49,8 +51,12 @@ export class CheckoutComponent implements OnInit {
     this.initializeOrderSummary();
   }
 
+  packagesList:any[]=[];
+  getPackageList(ids:any[]){
+   
+  }
+
   private initializeOrderSummary(discountDetails?: Copoun): void {
-    debugger
     const cart = this.cartService.getCart();
     let itemsCart: OrderItem[] = cart.items.map(item => ({
       id: item.id,
@@ -62,8 +68,18 @@ export class CheckoutComponent implements OnInit {
       subtotal: item.subtotal,
       discount: (discountDetails === null || discountDetails === undefined) ? 0 : this.calculateDiscount(discountDetails?.discountType, discountDetails?.discountValue, item.price)
     }));
+   
     itemsCart.forEach(item => {
       item.subtotal = this.calculateTotalForItem(item.quantity, item.price, item.discount);
+    });
+     let ids = itemsCart.map(x=>x.productId.toString());
+     this.productService.GetProductsPackageList({ids:ids}).subscribe(res=>{
+      this.packagesList = res.data;
+      itemsCart.forEach(item => {
+        let foundPackage= this.packagesList.find(x=>x.id === item.productId.toString() && x.packageQuantity ===item.quantity  );
+        if(foundPackage)
+      item.subtotal = foundPackage.packagePrice;
+    });
     });
     this.orderSummary = {
       items: itemsCart,
@@ -110,7 +126,6 @@ export class CheckoutComponent implements OnInit {
   }
 
   onCouponApplied(couponCode: string): void {
-    debugger
     var employeeId = localStorage.getItem('employeeId');
     if (employeeId === undefined || employeeId === null) {
       this.toastService.showError('Please Register To Use This Code');
@@ -121,7 +136,6 @@ export class CheckoutComponent implements OnInit {
       }
       this.cartService.applayCoupon(params).subscribe({
         next: (res: ApiResponse<Copoun>) => {
-          debugger
           if (res.status === true) {
             if (res.data.minOrderValue === null ||
               res.data.minOrderValue === undefined ||
@@ -186,7 +200,7 @@ export class CheckoutComponent implements OnInit {
       quantity: item.quantity,
       // price: item.price,
       mainPrice: item.price,
-      totalPrice: item.price * item.quantity,
+      totalPrice: item.subtotal ,
     }));
     let orderObj = {
       date: new Date(),
@@ -211,10 +225,16 @@ export class CheckoutComponent implements OnInit {
 
     this.checkoutService.addOrder(orderObj).subscribe({
       next: (response) => {
+        if(response.status){
         this.cartService.clearCart();
 
         this.toastService.showSuccess(`Order added successfully!`);
         console.log('Order added successfully:', response);
+        this.router.navigate(['/home']);
+        } else {
+        this.toastService.showError(`some thing went wrong`);
+
+        }
       },
       error: (error) => {
         console.error('Error adding order:', error);

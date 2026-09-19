@@ -17,6 +17,12 @@ export class ProductService {
     );
   }
   
+  GetProductsPackageList(query: any): Observable<any> {
+    return this.httpClient.post<any>(
+      this.apiURl + '/GetAllProductPackageList',query 
+    );
+  }
+  
   GetTopSellerProducts(): Observable<any> {
     return this.httpClient.get<any>(
       this.apiURl + '/Site/GetTopSellerProductList'

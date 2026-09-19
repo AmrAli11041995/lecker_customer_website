@@ -7,6 +7,7 @@ import { CartService } from '../../services/cart.service';
 import { Cart, CartItem } from '../../models/cart.model';
 import { CartTableComponent } from '../../components/cart-table/cart-table.component';
 import { CartTotalComponent } from '../../components/cart-total/cart-total.component';
+import { ProductService } from '../../../products/services/product.service';
 
 @Component({
   selector: 'app-cart',
@@ -28,6 +29,7 @@ export class CartComponent implements OnInit, OnDestroy {
 
   constructor(
     private cartService: CartService,
+    private productService: ProductService,
     private router: Router
   ) { }
 
@@ -35,10 +37,23 @@ export class CartComponent implements OnInit, OnDestroy {
     this.cartService.cart$
       .pipe(takeUntil(this.destroy$))
       .subscribe(cart => {
-        ;
         this.cart = cart;
+         let ids = cart.items.map(x=>x.productId.toString());
+     this.productService.GetProductsPackageList({ids:ids}).subscribe(res=>{
+      let packagesList = [...res.data];
+      cart.items.forEach(item => {
+        let foundPackage= packagesList.find(x=>x.id === item.productId.toString() && x.packageQuantity ===item.quantity  );
+        if(foundPackage)
+      item.subtotal = foundPackage.packagePrice;
+    cart.subtotal = cart.items.reduce((sum, item) => sum + item.subtotal, 0);
+    cart.shipping = cart.subtotal > 50 ? 0 : 0; // Free shipping over $50
+    cart.total = cart.subtotal + cart.shipping;
+    });
+    });
       });
   }
+
+  
 
   ngOnDestroy(): void {
     this.destroy$.next();

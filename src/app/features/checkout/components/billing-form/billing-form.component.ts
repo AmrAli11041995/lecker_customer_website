@@ -79,7 +79,6 @@ isLoggedIn():boolean{
       let token = localStorage.getItem('token')??'';
     this.checkoutService.getUserDetails(token).subscribe(res=>{
       if(res.status){
-        debugger;
         this.customerDetails = res.data;
         this.billingForm.get('firstName')?.setValue(this.customerDetails?.firstName??'');
         this.billingForm.get('lastName')?.setValue(this.customerDetails?.lastName??'');

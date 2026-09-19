@@ -32,8 +32,8 @@
       <div class="hero-image">
         <div class="candy-image-container">
           <!-- <img src="assets/img/candy.png" alt="Lecker 24 Candy Collection" class="candy-image"> -->
-          <img *ngIf="bannerPost?.urlSlug" [src]="fileBaseURL + (bannerPost?.urlSlug)" alt="{{ 'HERO_BANNER.CANDY_ALT' | translate }}" class="candy-image">
-          <img *ngIf="!bannerPost?.urlSlug" [src]="'assets/img/candy.png'" alt="{{ 'HERO_BANNER.CANDY_ALT' | translate }}" class="candy-image">
+          <img *ngIf="bannerPost?.featuredImageUrl" [src]="fileBaseURL + (bannerPost?.featuredImageUrl)" alt="{{ 'HERO_BANNER.CANDY_ALT' | translate }}" class="candy-image">
+          <img *ngIf="!bannerPost?.featuredImageUrl" [src]="'assets/img/candy.png'" alt="{{ 'HERO_BANNER.CANDY_ALT' | translate }}" class="candy-image">
         </div>
       </div>
     </div>
