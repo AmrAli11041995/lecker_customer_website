@@ -58,6 +58,7 @@ export class CheckoutComponent implements OnInit {
 
   private initializeOrderSummary(discountDetails?: Copoun): void {
     const cart = this.cartService.getCart();
+    debugger;
     let itemsCart: OrderItem[] = cart.items.map(item => ({
       id: item.id,
       productId: item.productId,
@@ -70,7 +71,7 @@ export class CheckoutComponent implements OnInit {
     }));
    
     itemsCart.forEach(item => {
-      item.subtotal = this.calculateTotalForItem(item.quantity, item.price, item.discount);
+      item.subtotal = this.calculateTotalForItem(item.quantity, item.price, item.discount, discountDetails?.discountType);
     });
      let ids = itemsCart.map(x=>x.productId.toString());
      this.productService.GetProductsPackageList({ids:ids}).subscribe(res=>{
@@ -90,10 +91,18 @@ export class CheckoutComponent implements OnInit {
         return accumulator + currentItem.subtotal;
       }, 0),
       discount: (discountDetails === null || discountDetails === undefined) ? 0 : itemsCart.reduce((accumulator, currentItem) => {
-        return accumulator + (currentItem.discount * currentItem.quantity);
+        return accumulator + (currentItem.discount);
       }, 0),
     };
     this.appliedCopounToggle = (discountDetails === null || discountDetails === undefined) ? false : true;
+    // if(this.appliedCopounToggle){
+    //   if(discountDetails?.discountType ==1){
+    //   this.orderSummary.total = cart.subtotal  * (discountDetails!.discountValue /100);
+    //   } else {
+    //   this.orderSummary.total = cart.subtotal  - (discountDetails!.discountValue??0);
+
+    //   }
+    // }
     // If cart is empty, redirect to home
     if (this.orderSummary.items.length === 0) {
       this.toastService.showInfo('Your cart is empty. Please add some products first.');
@@ -101,8 +110,16 @@ export class CheckoutComponent implements OnInit {
     }
   }
   
-  calculateTotalForItem(quantity: number = 0, price: number = 0, discount: number = 0) : number {
-    return quantity * (price - discount);
+  calculateTotalForItem(quantity: number = 0, price: number = 0, discount: number = 0, discountType?:number ) : number {
+    if(discountType === 1){
+      return quantity*(price - discount)
+    } else if( discountType === 2){
+    return (quantity *price) -discount ;
+    }
+    else {
+      return quantity* price
+    }
+    // return (quantity *price) - discount;
   }
 
   calculateDiscount(discountType?: number, discountValue: number = 0, price: number = 0): number {
@@ -114,6 +131,11 @@ export class CheckoutComponent implements OnInit {
       // Get Percentage for Copoun
       let discount: number = discountValue / 100;
       return price * discount;
+    }
+
+     if (discountType === 2) {
+      // Get Percentage for Copoun
+      return  discountValue;
     }
     return 0;
   }
