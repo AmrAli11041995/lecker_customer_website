@@ -4,12 +4,11 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Router } from '@angular/router';
 import { ToastService } from '../../../../shared/services/toast.service';
-import { ToastComponent } from '../../../../shared/components/toast/toast.component';
 
 @Component({
   selector: 'app-contact',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, ToastComponent, TranslateModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslateModule],
   templateUrl: './contact.component.html',
   styleUrl: './contact.component.scss'
 })
@@ -80,7 +79,7 @@ export class ContactComponent implements OnInit {
       }, 1500);
     } else {
       this.contactForm.markAllAsTouched();
-      this.toastService.showError('Please fill in all required fields correctly');
+      this.toastService.showError(this.translate.instant('FORM_ERRORS.FILL_REQUIRED'));
     }
   }
 }

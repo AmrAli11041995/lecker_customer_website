@@ -19,7 +19,7 @@
               [class.active]="i === selectedImageIndex"
               (click)="selectImage(i)"
             >
-              <img *ngIf="image" [src]="fileBaseURL +image" [alt]="product.name" fallbackImage="assets/img/empty-default.png">
+              <img *ngIf="image" [src]="imageUrl(image)" [alt]="product.name" fallbackImage="assets/img/empty-default.png">
               <img *ngIf="!image"[src]="'assets/img/cookies.png'" [alt]="product.name" fallbackImage="assets/img/empty-default.png">
             </div>
             <!-- Scroll Arrow -->
@@ -32,7 +32,7 @@
 
           <!-- Main Product Image -->
           <div class="main-image">
-            <img *ngIf="productImages[selectedImageIndex]" fallbackImage="assets/img/empty-default.png" [src]="fileBaseURL +productImages[selectedImageIndex]" [alt]="product.name">
+            <img *ngIf="productImages[selectedImageIndex]" fallbackImage="assets/img/empty-default.png" [src]="imageUrl(productImages[selectedImageIndex])" [alt]="product.name">
             <img *ngIf="!productImages[selectedImageIndex]" fallbackImage="assets/img/empty-default.png" [src]="'assets/img/cookies.png'" [alt]="product.name">
           </div>
         </div>
@@ -49,7 +49,7 @@
               class="carousel-image"
               [class.active]="i === selectedImageIndex"
             >
-              <img *ngIf="image" [src]="fileBaseURL + image" [alt]="product.name" fallbackImage="assets/img/empty-default.png">
+              <img *ngIf="image" [src]="imageUrl(image)" [alt]="product.name" fallbackImage="assets/img/empty-default.png">
               <img *ngIf="!image"[src]="'assets/img/cookies.png'" [alt]="product.name" fallbackImage="assets/img/empty-default.png">
             </div>
           </div>
@@ -120,14 +120,17 @@
           <div class="sku">{{ 'PRODUCT.SKU' | translate }}: {{ product.skw }}</div>
         </div>
 
-        <!-- Pricing -->
-        <div class="pricing"  *ngIf="isLoggedIn()">
+        <!-- Pricing (logged-in customers only, M-40) -->
+        <div class="pricing" *ngIf="isLoggedIn()">
           <div class="price-row">
-            <span class="original-price" *ngIf="product.originalPrice">${{ product.originalPrice }}</span>
-            <span class="current-price">${{ product.price }}</span>
-            <div class="discount-badge" *ngIf="product.salePercentage">
-              {{ product.salePercentage }}% {{ 'PRODUCT.OFF' | translate }}
+            <span class="original-price" *ngIf="hasDiscount">{{ product.price | currency:'EUR' }}</span>
+            <span class="current-price">{{ price | currency:'EUR' }}</span>
+            <div class="discount-badge" *ngIf="discountPercent > 0">
+              {{ discountPercent }}% {{ 'PRODUCT.OFF' | translate }}
             </div>
+          </div>
+          <div class="min-order-note" *ngIf="minOrder > 1">
+            {{ 'PRODUCT.MIN_ORDER' | translate:{ min: minOrder } }}
           </div>
         </div>
 
@@ -143,15 +146,19 @@
           <p>{{ product.descreption }}</p>
         </div>
 
-        <!-- Quantity Selector -->
-        <div class="quantity-selector"  *ngIf="isLoggedIn()">
-          <button class="quantity-btn" (click)="decreaseQuantity()">-</button>
-          <span class="quantity-value">{{ quantity }}</span>
-          <button class="quantity-btn" (click)="increaseQuantity()">+</button>
+        <!-- Quantity Selector: starts at and can't go below the minimum order (M-39) -->
+        <div class="quantity-row" *ngIf="isLoggedIn()">
+          <app-quantity-selector
+            [quantity]="quantity"
+            [min]="minOrder"
+            [max]="maxOrder"
+            (quantityChange)="onQuantityChange($event)"
+            (adjusted)="onQuantityAdjusted($event)"
+          ></app-quantity-selector>
         </div>
 
         <!-- Action Buttons -->
-        <div class="action-buttons" *ngIf="isLoggedIn()">
+        <div class="action-buttons" *ngIf="isLoggedIn(); else guestCta">
           <button 
             class="add-to-cart-btn" 
             [disabled]="!product.isInStock"
@@ -164,12 +171,19 @@
             </svg>
             {{ 'PRODUCT.ADD_TO_CART' | translate }}
           </button>
-          <button class="wishlist-btn" (click)="onAddToWishlist()">
+          <button class="wishlist-btn" (click)="onAddToWishlist()" [title]="'PRODUCT.WISHLIST.ADD' | translate">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
             </svg>
           </button>
         </div>
+        <ng-template #guestCta>
+          <div class="action-buttons">
+            <button class="add-to-cart-btn" (click)="onLoginToSeePrices()">
+              {{ 'PRODUCT.LOGIN_TO_SEE_PRICES' | translate }}
+            </button>
+          </div>
+        </ng-template>
 
         <!-- Category and Tags -->
         <div class="product-details">

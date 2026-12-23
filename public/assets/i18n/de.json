@@ -3,9 +3,16 @@
     "TITLE": "Lecker Laden",
     "CART": "Warenkorb",
     "WISHLIST": "Wunschliste",
-    "NAV": { "HOME": "Startseite", "SHOP": "Shop", "CONTACT": "Kontakt" },
+    "NAV": {
+      "HOME": "Startseite",
+      "SHOP": "Shop",
+      "CONTACT": "Kontakt"
+    },
     "CART_LABEL": "Warenkorb:",
-    "LANG": { "EN": "Englisch", "DE": "Deutsch" },
+    "LANG": {
+      "EN": "Englisch",
+      "DE": "Deutsch"
+    },
     "SIGN_OUT": "Abmelden",
     "SIGN_IN": "Anmelden"
   },
@@ -22,7 +29,9 @@
         "PHONE": "Telefonnummer*",
         "DESCRIPTION": "Beschreibung"
       },
-      "BUTTON": { "SEND": "Anfrage senden" },
+      "BUTTON": {
+        "SEND": "Anfrage senden"
+      },
       "ERROR": {
         "NAME_REQUIRED": "Name ist erforderlich",
         "EMAIL_REQUIRED": "E-Mail ist erforderlich",
@@ -31,10 +40,22 @@
       }
     },
     "FEATURES": {
-      "DELIVERY": { "TITLE": "Schnellste Lieferung", "SUBTITLE": "Lieferung in 3 Stunden*" },
-      "SUPPORT": { "TITLE": "Support 24/7", "SUBTITLE": "Mit Freude geliefert" },
-      "PAYMENTS": { "TITLE": "Sichere Zahlungen", "SUBTITLE": "Alle gängigen Kredit- & Debitkarten" },
-      "PROMISE": { "TITLE": "Unser Versprechen", "SUBTITLE": "100% zufriedene Kunden" }
+      "DELIVERY": {
+        "TITLE": "Schnellste Lieferung",
+        "SUBTITLE": "Lieferung in 3 Stunden*"
+      },
+      "SUPPORT": {
+        "TITLE": "Support 24/7",
+        "SUBTITLE": "Mit Freude geliefert"
+      },
+      "PAYMENTS": {
+        "TITLE": "Sichere Zahlungen",
+        "SUBTITLE": "Alle gängigen Kredit- & Debitkarten"
+      },
+      "PROMISE": {
+        "TITLE": "Unser Versprechen",
+        "SUBTITLE": "100% zufriedene Kunden"
+      }
     },
     "SHIPPING": {
       "HEADLINE": "Die Versandkosten für Ihren Einkauf in unserem Onlineshop betragen 5,90 € innerhalb Deutschlands.",
@@ -52,7 +73,12 @@
     "RESET_FILTERS": "Filter zurücksetzen"
   },
   "PRODUCT": {
-    "WISHLIST": { "ADD": "Zur Wunschliste", "REMOVE": "Von der Wunschliste entfernen" },
+    "WISHLIST": {
+      "ADD": "Zur Wunschliste",
+      "REMOVE": "Von der Wunschliste entfernen",
+      "ADDED": "{{name}} wurde zur Wunschliste hinzugefügt.",
+      "REMOVED": "{{name}} wurde von der Wunschliste entfernt."
+    },
     "VIEW": "Produkt ansehen",
     "IN_STOCK": "Auf Lager",
     "OUT_OF_STOCK": "Nicht auf Lager",
@@ -62,16 +88,29 @@
     "OFF": "Rabatt",
     "BRAND": "Marke",
     "CATEGORY": "Kategorie:",
-    "TAG": "Stichwort:"
+    "TAG": "Stichwort:",
+    "MIN_ORDER": "Mindestbestellmenge: {{min}}",
+    "MIN_ORDER_ADJUSTED": "Sie können mindestens {{min}} von {{name}} bestellen.",
+    "MAX_ORDER_ADJUSTED": "Von {{name}} sind nur {{max}} verfügbar.",
+    "LOGIN_TO_SEE_PRICES": "Anmelden, um Preise zu sehen",
+    "OUT_OF_STOCK_MESSAGE": "Dieses Produkt ist derzeit nicht auf Lager.",
+    "ADDED_TO_CART": "{{quantity}} × {{name}} in den Warenkorb gelegt."
   },
-  "PRODUCT_DETAIL": { "WORKS": "Produktdetails funktionieren!" },
-  "PRODUCT_LIST": { "WORKS": "Produktliste funktioniert!" },
-  "COMMON": { "NA": "Nicht verfügbar" },
+  "PRODUCT_DETAIL": {
+    "WORKS": "Produktdetails funktionieren!"
+  },
+  "PRODUCT_LIST": {
+    "WORKS": "Produktliste funktioniert!"
+  },
+  "COMMON": {
+    "NA": "Nicht verfügbar",
+    "OPTIONAL": "optional"
+  },
   "LOGIN": {
     "WELCOME_TITLE": "Willkommen zurück!",
     "WELCOME_SUBTITLE": "Melden Sie sich an, um weiter einzukaufen",
-    "EMAIL_LABEL": "Email-Adresse",
-    "EMAIL_PLACEHOLDER": "Email eingeben",
+    "EMAIL_LABEL": "E-Mail-Adresse",
+    "EMAIL_PLACEHOLDER": "E-Mail eingeben",
     "PASSWORD_LABEL": "Passwort",
     "PASSWORD_PLACEHOLDER": "Passwort eingeben",
     "TOGGLE_PASSWORD": "Passwort anzeigen/ausblenden",
@@ -79,11 +118,15 @@
     "OR_CONTINUE_WITH": "Oder fortfahren mit",
     "DONT_HAVE_ACCOUNT": "Sie haben noch kein Konto?",
     "SIGN_UP": "Registrieren",
-    "ENTER_AS_GUEST_PREFIX": "Eintreten",
-    "ENTER_AS_GUEST": "Als Gast",
+    "ENTER_AS_GUEST_PREFIX": "Weiter",
+    "ENTER_AS_GUEST": "als Gast",
     "CANDY_ALT": "Süßigkeit",
     "LOGO_ALT": "Lecker 24",
-    "UI_ONLY_ALERT": "Nur Login-UI – keine Authentifizierung implementiert"
+    "UI_ONLY_ALERT": "Nur Login-UI – keine Authentifizierung implementiert",
+    "FAILED": "Anmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
+    "NO_CUSTOMER_ACCOUNT": "Für diese E-Mail-Adresse wurde kein Kundenkonto gefunden.",
+    "NOT_APPROVED": "Ihr Konto wartet auf Freigabe. Sie können sich anmelden, sobald es freigegeben wurde.",
+    "PASSWORD_REQUIRED": "Passwort ist erforderlich"
   },
   "REGISTER": {
     "WELCOME_TITLE": "Lecker beitreten!",
@@ -105,32 +148,49 @@
     "USERNAME": "Benutzername",
     "ENTER_USERNAME": "Benutzername eingeben",
     "COMPANY_NAME": "Firmenname",
-    "ENTER_COMPANY_NAME": "Firmenname eingeben", 
-    "TAX_ID": "Umsatzsteuernummer", 
+    "ENTER_COMPANY_NAME": "Firmenname eingeben",
+    "TAX_ID": "Umsatzsteuernummer",
     "ENTER_TAX_ID": "Umsatzsteuernummer eingeben",
     "PLACEHOLDERS": {
       "FIRST_NAME": "Max",
       "LAST_NAME": "Mustermann",
       "EMAIL": "max@example.com",
-      "PHONE": "555-0000",
+      "PHONE": "+49 170 1234567",
       "PASSWORD": "Passwort erstellen",
       "CONFIRM_PASSWORD": "Passwort bestätigen",
       "SELECT_COUNTRY": "Land auswählen"
     },
-    "COUNTRIES": { "US": "Vereinigte Staaten", "UK": "Vereinigtes Königreich", "UAE": "Vereinigte Arabische Emirate", "SA": "Saudi-Arabien", "EG": "Ägypten" },
+    "COUNTRIES": {
+      "US": "Vereinigte Staaten",
+      "UK": "Vereinigtes Königreich",
+      "UAE": "Vereinigte Arabische Emirate",
+      "SA": "Saudi-Arabien",
+      "EG": "Ägypten"
+    },
     "ERROR": {
       "FILL_ALL_FIELDS": "Bitte alle Felder ausfüllen",
       "PASSWORD_MISMATCH": "Passwörter stimmen nicht überein!",
       "ACCEPT_TERMS": "Bitte stimmen Sie den Bedingungen zu",
-      "REGISTRATION_SUCCESS": "Registrierung erfolgreich!",
+      "REGISTRATION_SUCCESS": "Registrierung eingegangen. Ihr Konto wartet auf Freigabe.",
       "UPLOAD_FILE": "Bitte laden Sie eine Datei hoch",
       "USERNAME_REQUIRED": "Benutzername ist erforderlich",
       "COMPANY_NAME_REQUIRED": "Firmenname ist erforderlich",
       "TAX_ID_REQUIRED": "Umsatzsteuernummer ist erforderlich",
       "FIRST_NAME_REQUIRED": "Vorname ist erforderlich",
-      "LAST_NAME_REQUIRED": "Nachname ist erforderlich"
+      "LAST_NAME_REQUIRED": "Nachname ist erforderlich",
+      "FAILED": "Registrierung fehlgeschlagen. Bitte prüfen Sie Ihre Angaben.",
+      "TAX_ID_INVALID": "Bitte geben Sie eine gültige Steuer- bzw. USt-IdNr. ein (5–20 Buchstaben oder Ziffern)",
+      "FILE_TYPE": "Bitte wählen Sie eine PDF-, JPG- oder PNG-Datei.",
+      "FILE_SIZE": "Die Datei ist zu groß (max. 5 MB)."
     },
-    "UI_ONLY_ALERT": "Nur Registrierungs-UI – keine Backend-Integration"
+    "UI_ONLY_ALERT": "Nur Registrierungs-UI – keine Backend-Integration",
+    "SUCCESS_TITLE": "Vielen Dank für Ihre Registrierung!",
+    "PENDING_APPROVAL": "Ihr Konto wartet auf Freigabe. Sie können sich anmelden, sobald es freigegeben wurde.",
+    "REGISTRATION_RECEIVED": "Registrierung eingegangen. Ihr Konto wartet auf Freigabe.",
+    "FILE_LABEL": "Dokument (optional)",
+    "FILE_HINT": "PDF, JPG oder PNG, max. 5 MB",
+    "REMOVE_FILE": "Datei entfernen",
+    "APPROVAL_NOTE": "Neue Konten werden von unserem Team geprüft. Sie können sich anmelden, sobald Ihr Konto freigegeben wurde."
   },
   "HERO_BANNER": {
     "LIMITED_TIME_OFFER": "ANGEBOT NUR FÜR KURZE ZEIT",
@@ -179,10 +239,21 @@
     "PAYMENT_METHOD": "Zahlungsmethode",
     "PLACE_ORDER": "Bestellung aufgeben",
     "FREE": "Kostenlos",
-    "Clear": "Klar",
-    "PAYMENT_METHODS": { "cash": "Nachnahme", "other": "Andere" }
+    "Clear": "Entfernen",
+    "PAYMENT_METHODS": {
+      "cash": "Nachnahme",
+      "other": "Andere"
+    },
+    "DISCOUNT": "Rabatt"
   },
-  "CART_TOTAL": { "TITLE": "Warenkorb Gesamt", "SUBTOTAL": "Zwischensumme", "SHIPPING": "Versand", "TOTAL": "Gesamt", "PROCEED_TO_CHECKOUT": "Zur Kasse", "FREE": "Kostenlos" },
+  "CART_TOTAL": {
+    "TITLE": "Warenkorb Gesamt",
+    "SUBTOTAL": "Zwischensumme",
+    "SHIPPING": "Versand",
+    "TOTAL": "Gesamt",
+    "PROCEED_TO_CHECKOUT": "Zur Kasse",
+    "FREE": "Kostenlos"
+  },
   "CART_TABLE": {
     "PRODUCT": "Produkt",
     "PRICE": "Preis",
@@ -194,17 +265,40 @@
     "RETURN_TO_SHOP": "Zurück zum Shop",
     "UPDATE_CART": "Warenkorb aktualisieren"
   },
-  "CART": { "TITLE": "Mein Warenkorb" },
-  "WISHLIST": { "TITLE": "Meine Wunschliste", "EMPTY": "Ihre Wunschliste ist leer." },
+  "CART": {
+    "TITLE": "Mein Warenkorb",
+    "EMPTY": "Ihr Warenkorb ist leer."
+  },
+  "WISHLIST": {
+    "TITLE": "Meine Wunschliste",
+    "EMPTY": "Ihre Wunschliste ist leer."
+  },
   "COUPON_CODE": {
     "TITLE": "Gutscheincode",
     "PLACEHOLDER": "Code eingeben",
     "APPLIED": "Angewendet",
     "APPLY": "Gutschein anwenden",
     "REMOVE": "Entfernen",
-    "ERROR": { "REQUIRED": "Bitte einen Gutscheincode eingeben", "INVALID": "Ungültiger Gutscheincode" }
+    "ERROR": {
+      "REQUIRED": "Bitte einen Gutscheincode eingeben",
+      "INVALID": "Ungültiger Gutscheincode"
+    }
   },
-  "SEARCH_BAR": { "PLACEHOLDER": "Produkt suchen", "ALL_CATEGORIES": "Alle Kategorien", "SORT_BY": "Sortieren nach:", "RESULTS_FOUND": "{{count}} Ergebnisse" },
+  "SEARCH_BAR": {
+    "PLACEHOLDER": "Produkt suchen",
+    "ALL_CATEGORIES": "Alle Kategorien",
+    "SORT_BY": "Sortieren nach:",
+    "RESULTS_FOUND": "{{count}} Ergebnisse",
+    "SORT": {
+      "ALL": "Alle",
+      "LATEST": "Neueste",
+      "PRICE_LOW_HIGH": "Preis: aufsteigend",
+      "PRICE_HIGH_LOW": "Preis: absteigend",
+      "RATING": "Bewertung",
+      "NAME_AZ": "Name A–Z",
+      "NAME_ZA": "Name Z–A"
+    }
+  },
   "CONTACT": {
     "PAGE_TITLE": "Kontakt",
     "GET_IN_TOUCH": "Kontakt aufnehmen",
@@ -213,12 +307,30 @@
     "PHONE": "Telefon",
     "EMAIL": "E‑Mail",
     "SEND_MESSAGE": "Nachricht senden",
-    "FORM": { "NAME": "Name", "EMAIL": "E‑Mail", "SUBJECT": "Betreff", "MESSAGE": "Nachricht" },
-    "PLACEHOLDERS": { "NAME": "Ihr vollständiger Name", "EMAIL": "ihre.email@beispiel.de", "MESSAGE": "Erzählen Sie uns mehr über Ihr Anliegen..." },
-    "BUTTON": { "SUBMIT": "Nachricht senden", "SENDING": "Wird gesendet..." },
+    "FORM": {
+      "NAME": "Name",
+      "EMAIL": "E‑Mail",
+      "SUBJECT": "Betreff",
+      "MESSAGE": "Nachricht"
+    },
+    "PLACEHOLDERS": {
+      "NAME": "Ihr vollständiger Name",
+      "EMAIL": "ihre.email@beispiel.de",
+      "MESSAGE": "Erzählen Sie uns mehr über Ihr Anliegen..."
+    },
+    "BUTTON": {
+      "SUBMIT": "Nachricht senden",
+      "SENDING": "Wird gesendet..."
+    },
     "SUCCESS": "Ihre Nachricht wurde erfolgreich gesendet!"
   },
-  "FORM_ERRORS": { "REQUIRED": "{{field}} ist erforderlich", "EMAIL": "Bitte eine gültige email eingeben", "MINLENGTH": "{{field}} muss mindestens {{length}} Zeichen haben" },
+  "FORM_ERRORS": {
+    "REQUIRED": "{{field}} ist erforderlich",
+    "EMAIL": "Bitte eine gültige E-Mail-Adresse eingeben",
+    "MINLENGTH": "{{field}} muss mindestens {{length}} Zeichen haben",
+    "FILL_REQUIRED": "Bitte füllen Sie alle Pflichtfelder korrekt aus.",
+    "MAXLENGTH": "{{field}} darf höchstens {{length}} Zeichen haben"
+  },
   "BILLING": {
     "TITLE": "Rechnungsinformationen",
     "FIRST_NAME": "Vorname",
@@ -229,8 +341,74 @@
       "FIRST_NAME": "Ihr Vorname",
       "LAST_NAME": "Ihr Nachname",
       "SELECT_COUNTRY": "Land auswählen",
-      "SELECT_CITY": "Stadt auswählen"
+      "SELECT_CITY": "Stadt auswählen",
+      "STREET_ADDRESS": "Straße und Hausnummer",
+      "CITY": "Stadt",
+      "PHONE": "+49 170 1234567"
     },
-    "ERROR": { "PHONE_PATTERN": "Bitte eine gültige Telefonnummer eingeben", "MinValue": "Der Bestellwert liegt unter dem Mindestbestellwert." }
+    "ERROR": {
+      "PHONE_PATTERN": "Bitte eine gültige Telefonnummer eingeben",
+      "MinValue": "Der Bestellwert liegt unter dem Mindestbestellwert."
+    },
+    "COMPANY_NAME": "Firmenname",
+    "STREET_ADDRESS": "Straße und Hausnummer",
+    "EMAIL": "E-Mail-Adresse",
+    "PHONE": "Telefon"
+  },
+  "ERRORS": {
+    "TIMEOUT": "Der Server hat zu lange nicht geantwortet. Bitte versuchen Sie es erneut.",
+    "SERVER": "Serverfehler. Bitte versuchen Sie es später erneut.",
+    "NETWORK": "Netzwerkfehler. Bitte prüfen Sie Ihre Verbindung.",
+    "NOT_FOUND": "Die angeforderte Ressource wurde nicht gefunden.",
+    "UNAUTHORIZED": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+    "FORBIDDEN": "Dazu sind Sie nicht berechtigt.",
+    "BAD_REQUEST": "Ungültige Anfrage. Bitte prüfen Sie Ihre Eingaben.",
+    "UNEXPECTED": "Ein unerwarteter Fehler ist aufgetreten.",
+    "LOAD_PRODUCTS": "Die Produkte konnten nicht geladen werden. Bitte versuchen Sie es erneut."
+  },
+  "SHIPPING_NOTE": "Versandkosten werden bei der Bearbeitung Ihrer Bestellung berechnet.",
+  "SHOP": {
+    "NO_RESULTS": "Keine Produkte gefunden."
+  },
+  "FILTER": {
+    "TITLE": "Filter",
+    "CLEAR": "Zurücksetzen",
+    "APPLY": "Anwenden",
+    "CATEGORIES": "Alle Kategorien",
+    "PRICE": "Preis",
+    "RATING": "Bewertung",
+    "TAGS": "Beliebte Stichwörter",
+    "RATING_AND_UP": "ab {{value}}"
+  },
+  "CHECKOUT": {
+    "CART_EMPTY": "Ihr Warenkorb ist leer. Bitte legen Sie zuerst Produkte hinein.",
+    "COUPON_REGISTERED_ONLY": "Gutscheine können nur von registrierten Kunden verwendet werden.",
+    "COUPON_APPLIED": "Gutschein \"{{code}}\" angewendet.",
+    "COUPON_INVALID": "Dieser Gutschein kann nicht verwendet werden.",
+    "FILL_BILLING": "Bitte füllen Sie alle erforderlichen Rechnungsangaben aus.",
+    "MIN_ORDER_ERROR": "Sie können mindestens {{min}} vom Produkt {{name}} bestellen",
+    "ORDER_PLACED": "Ihre Bestellung wurde aufgegeben.",
+    "ORDER_FAILED": "Ihre Bestellung konnte nicht aufgegeben werden. Bitte versuchen Sie es erneut.",
+    "ORDER_NOT_PLACED": "Ihre Bestellung wurde nicht aufgegeben:",
+    "BACK_TO_CART": "Zurück zum Warenkorb",
+    "CONFIRMATION_TITLE": "Vielen Dank für Ihre Bestellung!",
+    "CONFIRMATION_NUMBER": "Ihre Bestellnummer lautet",
+    "CONFIRMATION_TEXT": "Wir haben Ihre Bestellung erhalten und senden Ihnen eine Bestätigung per E-Mail.",
+    "CONTINUE_SHOPPING": "Weiter einkaufen"
+  },
+  "COUNTRIES": {
+    "DE": "Deutschland",
+    "AT": "Österreich",
+    "CH": "Schweiz",
+    "NL": "Niederlande",
+    "BE": "Belgien",
+    "LU": "Luxemburg",
+    "FR": "Frankreich",
+    "IT": "Italien",
+    "ES": "Spanien",
+    "DK": "Dänemark",
+    "PL": "Polen",
+    "CZ": "Tschechien",
+    "UK": "Vereinigtes Königreich"
   }
 }

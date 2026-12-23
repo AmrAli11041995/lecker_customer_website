@@ -1,19 +1,44 @@
 import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { HeroBannerComponent } from '../../../../shared/components/hero-banner/hero-banner.component';
 import { SearchBarComponent } from '../../../../shared/components/search-bar/search-bar.component';
 import { FilterSidebarComponent } from '../../../../shared/components/filter-sidebar/filter-sidebar.component';
 import { ProductCardComponent } from '../../../../shared/components/product-card/product-card.component';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { ProductModalComponent } from '../../../../shared/components/product-modal/product-modal.component';
-import { ToastComponent } from '../../../../shared/components/toast/toast.component';
 import { DataService } from '../../../../shared/services/data.service';
 import { CartService } from '../../../cart/services/cart.service';
 import { ToastService } from '../../../../shared/services/toast.service';
+import { WishlistService } from '../../../../shared/services/wishlist.service';
+import { QuantityNoticeService } from '../../../../shared/services/quantity-notice.service';
 import { Product, SearchOptions, Category } from '../../../products/models/product.model';
 import { ProductService } from '../../../products/services/product.service';
+import { apiErrorMessage, toPagedResult } from '../../../../shared/utils/api.utils';
+import { hasDisplayName } from '../../../../shared/utils/product.utils';
+
+export enum SortByEnum {
+  Latest = 1,
+  HighPrice = 2,
+  LowPrice = 3,
+  Rate = 4,
+  NameFromAtoZ = 5,
+  NameFromZtoA = 6
+}
+
+const SORT_MAP: { [label: string]: SortByEnum | null } = {
+  'All': null,
+  'Latest': SortByEnum.Latest,
+  'Price Low to High': SortByEnum.LowPrice,
+  'Price High to Low': SortByEnum.HighPrice,
+  'Rating': SortByEnum.Rate,
+  'Name A-Z': SortByEnum.NameFromAtoZ,
+  'Name Z-A': SortByEnum.NameFromZtoA
+};
+
+/** Page size of the shop grid (the API default per K4). */
+const PAGE_SIZE = 12;
 
 @Component({
   selector: 'app-shop',
@@ -26,189 +51,136 @@ import { ProductService } from '../../../products/services/product.service';
     ProductCardComponent,
     PaginationComponent,
     ProductModalComponent,
-    ToastComponent
+    TranslateModule
   ],
   templateUrl: './shop.component.html',
   styleUrl: './shop.component.scss'
 })
 export class ShopComponent implements OnInit, OnDestroy {
-  @ViewChild('filterSidebar') filterSidebar!: FilterSidebarComponent;
+  @ViewChild('filterSidebar') filterSidebar?: FilterSidebarComponent;
+  /** Products of the current page, as returned by the server (server-side paging, M-29). */
   products: Product[] = [];
-  filteredProducts: Product[] = [];
   searchOptions: SearchOptions = { query: '', sortBy: 'All', resultsCount: 0 };
   currentPage = 1;
-  itemsPerPage = 9;
+  totalPages = 1;
+  itemsPerPage = PAGE_SIZE;
   isFilterSidebarOpen = true; // Open by default on desktop
+  selectedCategoryId: number | null = null;
 
   // Modal state
   selectedProduct: Product | null = null;
   isModalOpen = false;
-  currentFilters: { PageNumber: number; PageSize: number; SearchTerm: string | null; TagIds: (number | null)[] | null; Rate: number | null; SortBy: string | null } | null = null;
 
+  private topSellerProductId: string | number | null = null;
+  private loadSub?: Subscription;
   private destroy$ = new Subject<void>();
+  private resizeListener = () => this.handleResponsiveSidebar();
 
   constructor(
     private dataService: DataService,
     private productService: ProductService,
     private cartService: CartService,
     private toastService: ToastService,
-    private router: Router
+    private wishlist: WishlistService,
+    private quantityNotice: QuantityNoticeService,
+    private translate: TranslateService
   ) { }
 
   ngOnInit() {
-    this.loadProducts();
-    this.dataService.filterQuery$.pipe(takeUntil(this.destroy$)).subscribe(query => {
-      this.currentFilters = query;
-      this.currentPage = query.PageNumber;
-      this.itemsPerPage = query.PageSize;
-      this.productService.GetProducts(query).subscribe({
-        next: (response) => {
-          this.products = response.data;
-          this.filteredProducts = [...this.products];
-          this.sortProducts();
-          this.updateSearchOptions();
-        },
-        error: (error) => {
-          console.error('Error applying filters:', error);
-          this.toastService.showError('Failed to apply filters. Please try again.');
-        }
-      });
-    });
+    // "Shop now" on a top seller opens the shop filtered to that product.
+    if (this.dataService.selectedTopSellerProduct) {
+      this.topSellerProductId = this.dataService.selectedTopSellerProduct.id;
+      this.dataService.selectedTopSellerProduct = null;
+    }
+    this.loadPage(1);
     this.handleResponsiveSidebar();
-    window.addEventListener('resize', () => this.handleResponsiveSidebar());
+    window.addEventListener('resize', this.resizeListener);
   }
 
   ngOnDestroy() {
+    window.removeEventListener('resize', this.resizeListener);
+    this.loadSub?.unsubscribe();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
   private handleResponsiveSidebar() {
-    if (window.innerWidth <= 768) {
-      this.isFilterSidebarOpen = false; // Collapsed on mobile
-    } else {
-      this.isFilterSidebarOpen = true; // Always visible on desktop
-    }
+    this.isFilterSidebarOpen = window.innerWidth > 768;
   }
 
-  // loadProducts() {
-  //   this.products = this.dataService.getDummyProducts();
-  //   this.filteredProducts = [...this.products];
-  //   this.sortProducts();
-  //   this.updateSearchOptions();
-  // }
-  loadProducts() {
-    let prodId = null
-    if (this.dataService.selectedTopSellerProduct) {
-      prodId = this.dataService.selectedTopSellerProduct.id;
-    }
-    const query = { PageNumber: 1, PageSize: this.itemsPerPage, SearchTerm: null, TagIds: null, Rate: null, SortBy: null, productId: prodId };
-    this.productService.GetProducts(query).subscribe({
+  /** One query for every list request: search, sort, sidebar filters and the page. */
+  private buildQuery(page: number): any {
+    const sidebar = this.filterSidebar?.getQuery();
+    const categoryIds = sidebar?.categoryIds?.length
+      ? sidebar.categoryIds
+      : (this.selectedCategoryId != null ? [this.selectedCategoryId] : []);
+    return {
+      pageNumber: page,
+      pageSize: this.itemsPerPage,
+      productId: this.topSellerProductId,
+      searchTerm: this.searchOptions.query?.trim() || null,
+      minPrice: sidebar?.minPrice ?? null,
+      maxPrice: sidebar?.maxPrice ?? null,
+      categoryIds,
+      tags: sidebar?.tags ?? [],
+      rates: sidebar?.rates ?? [],
+      sortBy: SORT_MAP[this.searchOptions.sortBy ?? 'All'] ?? null
+    };
+  }
+
+  loadPage(page: number) {
+    const requestedPage = Math.max(1, page);
+    const query = this.buildQuery(requestedPage);
+    this.loadSub?.unsubscribe();
+    this.loadSub = this.productService.GetProducts(query).subscribe({
       next: (response) => {
-        this.products = response.data;
-        this.filteredProducts = [...this.products];
-        this.dataService.selectedTopSellerProduct = null;
-        this.sortProducts();
-        this.updateSearchOptions();
-      },
-      error: (error) => {
-        console.error('Error loading products:', error);
-        this.toastService.showError('Failed to load products. Please try again.');
+        if (response?.status === false) {
+          this.toastService.showError(apiErrorMessage(response, this.translate.instant('ERRORS.LOAD_PRODUCTS')));
+          return;
+        }
+        const paged = toPagedResult<Product>(response?.data, requestedPage, this.itemsPerPage);
+        // L-31: a product without a name is not shown.
+        this.products = paged.items.filter(p => hasDisplayName(p));
+        this.currentPage = paged.currentPage;
+        this.totalPages = paged.totalPages;
+        this.searchOptions.resultsCount = paged.totalCount;
       }
+      // HTTP errors are shown once by the error interceptor.
     });
   }
 
   onSearchChange(query: string) {
     this.searchOptions.query = query;
-    this.filterProducts();
-    this.onApplyFilters();
+    this.topSellerProductId = null;
+    this.loadPage(1);
   }
 
   onSortChange(sortBy: string) {
     this.searchOptions.sortBy = sortBy;
-    this.onApplyFilters()
-    // this.sortProducts();
+    this.loadPage(1);
   }
 
   onCategoryChange(category: Category) {
-    if (!category || !category.name?.trim()) {
-      this.filteredProducts = [...this.products];
-    } else {
-      this.filteredProducts = this.products.filter(product =>
-        product.categoryId === category.id
-      );
-    }
-    this.sortProducts();
-    this.updateSearchOptions();
-  }
-
-  filterProducts() {
-    // if (!this.searchOptions.query.trim()) {
-    //   this.filteredProducts = [...this.products];
-    // } else {
-    //   this.filteredProducts = this.products.filter(product =>
-    //     product.name.toLowerCase().includes(this.searchOptions.query.toLowerCase()) ||
-    //     product.category?.toLowerCase().includes(this.searchOptions.query.toLowerCase()) ||
-    //     product.tags?.some(tag => tag.toLowerCase().includes(this.searchOptions.query.toLowerCase()))
-    //   );
-    // }
-    // this.updateSearchOptions();
-  }
-
-  selectedSortByEnum?: SortByEnum;
-  sortProducts() {
-    switch (this.searchOptions.sortBy) {
-      case 'Price Low to High':
-        this.filteredProducts.sort((a, b) => a.price - b.price);
-        this.selectedSortByEnum = SortByEnum.LowPrice;
-        break;
-      case 'Price High to Low':
-        this.filteredProducts.sort((a, b) => b.price - a.price);
-        this.selectedSortByEnum = SortByEnum.HighPrice;
-
-        break;
-      case 'Rating':
-        this.filteredProducts.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-        this.selectedSortByEnum = SortByEnum.Rate;
-
-        break;
-      case 'Name A-Z':
-        this.filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
-        this.selectedSortByEnum = SortByEnum.NameFromAtoZ;
-
-        break;
-      case 'Name Z-A':
-        this.filteredProducts.sort((a, b) => b.name.localeCompare(a.name));
-        this.selectedSortByEnum = SortByEnum.NameFromZtoA;
-
-        break;
-      case 'Latest':
-        this.filteredProducts.sort((a, b) => b.id - a.id);
-        this.selectedSortByEnum = SortByEnum.Latest;
-        break;
-      default: // All - no sorting, show all products
-        // Keep original order
-        break;
-    }
-  }
-
-  updateSearchOptions() {
-    this.searchOptions.resultsCount = this.filteredProducts.length;
+    this.selectedCategoryId = category && category.id != null ? category.id : null;
+    this.topSellerProductId = null;
+    this.loadPage(1);
   }
 
   onAddToCart(product: Product, quantity?: number) {
     if (!product.isInStock) {
-      this.toastService.showError('This product is currently out of stock');
+      this.toastService.showError(this.translate.instant('PRODUCT.OUT_OF_STOCK_MESSAGE'));
       return;
     }
 
-    this.cartService.addItem(product, quantity);
-    this.toastService.showSuccess(`${product.name} added to cart!`);
+    const result = this.cartService.addItem(product, quantity);
+    this.toastService.showSuccess(this.translate.instant('PRODUCT.ADDED_TO_CART', { name: product.name, quantity: result.quantity }));
+    if (result.adjusted === 'max') {
+      this.quantityNotice.notify(result, product.name);
+    }
   }
 
-  onAddToWishlist(product: Product) {
-    console.log('Added to wishlist:', product);
-    // TODO: Implement wishlist functionality
+  onAddToWishlist(_product: Product) {
+    // The product card toggles the wishlist itself.
   }
 
   onViewProduct(product: Product) {
@@ -217,57 +189,16 @@ export class ShopComponent implements OnInit, OnDestroy {
   }
 
   onPageChange(page: number) {
-    this.currentPage = page;
-    const base = this.currentFilters ?? { PageNumber: page, PageSize: this.itemsPerPage, SearchTerm: null, TagIds: null, Rate: null, SortBy: null };
-    const query = { ...base, PageNumber: page, PageSize: base.PageSize ?? this.itemsPerPage };
-    this.productService.GetProducts(query).subscribe({
-      next: (response) => {
-        this.products = response.data;
-        this.filteredProducts = [...this.products];
-        this.updateSearchOptions();
-      },
-      error: (error) => {
-        console.error('Error changing page:', error);
-        this.toastService.showError('Failed to load page. Please try again.');
-      }
-    });
+    this.loadPage(page);
   }
 
-  onFilterChange(filters: any) {
-    console.log('Filters changed:', filters);
-    // this.onApplyFilters();
+  onFilterChange(_filters: any) {
+    // Filters are applied with the "Apply" button.
   }
 
   onApplyFilters() {
-    // this.currentFilters = query;
-    ;
-    this.currentPage = 1;
-    this.itemsPerPage = 10;
-    let query = {
-      pageNumber: 1,
-      pageSize: 10,
-      searchTerm: this.searchOptions.query,
-      minPrice: this.filterSidebar.filterOptions.priceRange?.min ?? null,
-      maxPrice: this.filterSidebar.filterOptions.priceRange?.max ?? null,
-      categoryId: this.filterSidebar.filterOptions.categories.find(x => x.isSelected)?.id ?? null,
-      categoryIds: this.filterSidebar.filterOptions.categories.filter(x => x.isSelected).map(x => x.id),
-      tags: this.filterSidebar.filterOptions.tags.filter(x => x.isSelected).map(tag => tag.name),
-      rate: null,
-      rates: this.filterSidebar.filterOptions.ratings.filter(x => x.isSelected).map(tag => tag.value),
-      sortBy: this.selectedSortByEnum,
-    }
-    this.productService.GetProducts(query).subscribe({
-      next: (response) => {
-        this.products = response.data;
-        this.filteredProducts = [...this.products];
-        this.sortProducts();
-        this.updateSearchOptions();
-      },
-      error: (error) => {
-        console.error('Error applying filters:', error);
-        this.toastService.showError('Failed to apply filters. Please try again.');
-      }
-    });
+    this.topSellerProductId = null;
+    this.loadPage(1);
   }
 
   onToggleFilterSidebar() {
@@ -286,25 +217,9 @@ export class ShopComponent implements OnInit, OnDestroy {
   }
 
   onModalAddToWishlist(product: Product) {
-    this.onAddToWishlist(product);
+    if (!this.wishlist.isInWishlist(product.id)) {
+      this.wishlist.add(product);
+      this.toastService.showSuccess(this.translate.instant('PRODUCT.WISHLIST.ADDED', { name: product.name }));
+    }
   }
-
-  get paginatedProducts(): Product[] {
-    const startIndex = (this.currentPage - 1) * this.itemsPerPage;
-    const endIndex = startIndex + this.itemsPerPage;
-    return this.filteredProducts.slice(startIndex, endIndex);
-  }
-
-  get totalPages(): number {
-    return Math.ceil(this.filteredProducts.length / this.itemsPerPage);
-  }
-}
-
-export enum SortByEnum {
-  Latest = 1,
-  HighPrice = 2,
-  LowPrice = 3,
-  Rate = 4,
-  NameFromAtoZ = 5,
-  NameFromZtoA = 6
 }

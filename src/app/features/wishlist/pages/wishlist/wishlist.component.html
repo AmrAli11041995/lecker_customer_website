@@ -5,6 +5,7 @@
       <app-product-card
         *ngFor="let product of wishlist.items"
         [product]="product"
+        (addToCart)="onAddToCart($event)"
       ></app-product-card>
     </div>
     <ng-template #empty>
@@ -12,8 +13,3 @@
     </ng-template>
   </div>
 </div>
-
-<!-- Toast Notifications -->
-<app-toast></app-toast>
-
-

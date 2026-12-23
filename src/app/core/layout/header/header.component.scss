@@ -405,10 +405,13 @@
     }
   }
 
+  // L-29: the selector sits at the right edge, so the menu must open towards the left;
+  // opening to the right pushed it past the viewport and made the page scroll sideways.
   .language-selector {
     .dropdown-menu {
-      right: auto;
-      left: 0;
+      right: 0;
+      left: auto;
+      max-width: calc(100vw - 16px);
     }
   }
 }

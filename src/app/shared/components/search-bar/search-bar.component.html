@@ -38,7 +38,7 @@
         (change)="onSortChange()"
       >
         <option *ngFor="let option of sortOptions" [value]="option.value">
-          {{ option.label }}
+          {{ option.label | translate }}
         </option>
       </select>
     </div>

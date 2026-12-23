@@ -1,9 +1,27 @@
-import { Component, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { Subscription } from 'rxjs';
 import { BillingInfo } from '../../models/checkout.model';
 import { CheckoutService } from '../../services/checkout.service';
+
+/** Countries the shop delivers to; the value sent to the API is the English name. */
+export const SHIPPING_COUNTRIES: { value: string; labelKey: string }[] = [
+  { value: 'Germany', labelKey: 'COUNTRIES.DE' },
+  { value: 'Austria', labelKey: 'COUNTRIES.AT' },
+  { value: 'Switzerland', labelKey: 'COUNTRIES.CH' },
+  { value: 'Netherlands', labelKey: 'COUNTRIES.NL' },
+  { value: 'Belgium', labelKey: 'COUNTRIES.BE' },
+  { value: 'Luxembourg', labelKey: 'COUNTRIES.LU' },
+  { value: 'France', labelKey: 'COUNTRIES.FR' },
+  { value: 'Italy', labelKey: 'COUNTRIES.IT' },
+  { value: 'Spain', labelKey: 'COUNTRIES.ES' },
+  { value: 'Denmark', labelKey: 'COUNTRIES.DK' },
+  { value: 'Poland', labelKey: 'COUNTRIES.PL' },
+  { value: 'Czech Republic', labelKey: 'COUNTRIES.CZ' },
+  { value: 'United Kingdom', labelKey: 'COUNTRIES.UK' }
+];
 
 @Component({
   selector: 'app-billing-form',
@@ -12,91 +30,74 @@ import { CheckoutService } from '../../services/checkout.service';
   templateUrl: './billing-form.component.html',
   styleUrl: './billing-form.component.scss'
 })
-export class BillingFormComponent implements OnInit {
+export class BillingFormComponent implements OnInit, OnDestroy {
   billingForm!: FormGroup;
-  
+
   @Output() billingInfoChange = new EventEmitter<BillingInfo>();
 
-  countries = [
-    'Select Country',
-    'United States',
-    'Canada',
-    'United Kingdom',
-    'Germany',
-    'France',
-    'Spain',
-    'Italy',
-    'Netherlands',
-    'Belgium',
-    'Switzerland',
-    'Austria'
-  ];
+  readonly countries = SHIPPING_COUNTRIES;
+  customerDetails: any;
+  private sub?: Subscription;
 
-  cities = [
-    'Select City',
-    'New York',
-    'Los Angeles',
-    'Chicago',
-    'Houston',
-    'Phoenix',
-    'Philadelphia',
-    'San Antonio',
-    'San Diego',
-    'Dallas',
-    'San Jose'
-  ];
-
-  constructor(private fb: FormBuilder, private translate: TranslateService,private checkoutService:CheckoutService) {}
+  constructor(private fb: FormBuilder, private translate: TranslateService, private checkoutService: CheckoutService) {}
 
   ngOnInit(): void {
     this.initializeForm();
     this.setupFormSubscription();
     this.getUserInfo();
   }
-isLoggedIn():boolean{
-      return !!localStorage.getItem('token');
 
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
   }
+
   private initializeForm(): void {
     this.billingForm = this.fb.group({
       firstName: ['', [Validators.required, Validators.minLength(2)]],
       lastName: ['', [Validators.required, Validators.minLength(2)]],
       companyName: [''],
       streetAddress: ['', [Validators.required, Validators.minLength(5)]],
-      country: ['', [Validators.required]],
-      city: ['', [Validators.required]],
+      country: ['Germany', [Validators.required]],
+      // Free-text city: valid for any country (M-44).
+      city: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
       email: ['', [Validators.required, Validators.email]],
-      phone: ['', [Validators.required, Validators.pattern(/^\+?[\d\s\-\(\)]+$/)]],
-      shipToDifferentAddress: [false],
+      phone: ['', [Validators.required, Validators.pattern(/^\+?[\d\s\-\(\)\/]{6,20}$/)]],
       orderNotes: [''],
-      customerId:[null]
+      customerId: [null]
     });
   }
-  
-  customerDetails:any;
-  getUserInfo(){
-    if(this.isLoggedIn()){
-      let token = localStorage.getItem('token')??'';
-    this.checkoutService.getUserDetails(token).subscribe(res=>{
-      if(res.status){
+
+  getUserInfo() {
+    this.checkoutService.getUserDetails().subscribe(res => {
+      if (res?.status && res.data) {
         this.customerDetails = res.data;
-        this.billingForm.get('firstName')?.setValue(this.customerDetails?.firstName??'');
-        this.billingForm.get('lastName')?.setValue(this.customerDetails?.lastName??'');
-        this.billingForm.get('email')?.setValue(this.customerDetails?.email??'');
-        this.billingForm.get('phone')?.setValue(this.customerDetails?.phoneNumber??'');
-        this.billingForm.get('companyName')?.setValue(this.customerDetails?.companyName??'');
-        this.billingForm.get('customerId')?.setValue(this.customerDetails?.id??null);
+        this.billingForm.patchValue({
+          firstName: this.customerDetails?.firstName ?? '',
+          lastName: this.customerDetails?.lastName ?? '',
+          email: this.customerDetails?.email ?? '',
+          phone: this.customerDetails?.phoneNumber ?? '',
+          companyName: this.customerDetails?.companyName ?? '',
+          customerId: this.customerDetails?.id ?? null
+        });
       }
-    })
-    }
+    });
   }
 
   private setupFormSubscription(): void {
-    this.billingForm.valueChanges.subscribe(value => {
-      if (this.billingForm.valid) {
-        this.billingInfoChange.emit(value);
-      }
+    this.sub = this.billingForm.valueChanges.subscribe(() => {
+      this.billingInfoChange.emit(this.getValue());
     });
+  }
+
+  /** Current form value (always emitted, valid or not; the page checks validity on submit). */
+  getValue(): BillingInfo {
+    return { ...this.billingForm.getRawValue(), shipToDifferentAddress: false };
+  }
+
+  /** Validate on "Place order": shows all field errors and returns validity. */
+  validate(): boolean {
+    this.billingForm.markAllAsTouched();
+    return this.billingForm.valid;
   }
 
   getFieldError(fieldName: string): string {
@@ -111,6 +112,9 @@ isLoggedIn():boolean{
       if (field.errors['minlength']) {
         return this.translate.instant('FORM_ERRORS.MINLENGTH', { field: this.getFieldLabel(fieldName), length: field.errors['minlength'].requiredLength });
       }
+      if (field.errors['maxlength']) {
+        return this.translate.instant('FORM_ERRORS.MAXLENGTH', { field: this.getFieldLabel(fieldName), length: field.errors['maxlength'].requiredLength });
+      }
       if (field.errors['pattern']) {
         return this.translate.instant('BILLING.ERROR.PHONE_PATTERN');
       }
@@ -119,17 +123,17 @@ isLoggedIn():boolean{
   }
 
   private getFieldLabel(fieldName: string): string {
-    const labels: { [key: string]: string } = {
-      firstName: 'First Name',
-      lastName: 'Last Name',
-      companyName: 'Company Name',
-      streetAddress: 'Street Address',
-      country: 'Country',
-      city: 'City',
-      email: 'Email',
-      phone: 'Phone'
+    const keys: { [key: string]: string } = {
+      firstName: 'BILLING.FIRST_NAME',
+      lastName: 'BILLING.LAST_NAME',
+      companyName: 'BILLING.COMPANY_NAME',
+      streetAddress: 'BILLING.STREET_ADDRESS',
+      country: 'BILLING.COUNTRY',
+      city: 'BILLING.CITY',
+      email: 'BILLING.EMAIL',
+      phone: 'BILLING.PHONE'
     };
-    return labels[fieldName] || fieldName;
+    return keys[fieldName] ? this.translate.instant(keys[fieldName]) : fieldName;
   }
 
   isFieldInvalid(fieldName: string): boolean {
@@ -138,10 +142,8 @@ isLoggedIn():boolean{
   }
 
   onSubmit(): void {
-    if (this.billingForm.valid) {
-      this.billingInfoChange.emit(this.billingForm.value);
-    } else {
-      this.billingForm.markAllAsTouched();
+    if (this.validate()) {
+      this.billingInfoChange.emit(this.getValue());
     }
   }
 }

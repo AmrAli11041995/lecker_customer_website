@@ -2,3 +2,5 @@
 <app-header *ngIf="showHeaderFooter"></app-header>
 <router-outlet />
 <app-footer *ngIf="showHeaderFooter"></app-footer>
+<!-- The only toast outlet: every page (including login/register) shows each toast once. -->
+<app-toast></app-toast>

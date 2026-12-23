@@ -6,7 +6,11 @@ export interface ToastMessage {
   message: string;
   type: 'success' | 'error' | 'info';
   duration?: number;
+  createdAt?: number;
 }
+
+/** The same message within this window is shown only once (M-33). */
+const DUPLICATE_WINDOW_MS = 2000;
 
 @Injectable({
   providedIn: 'root'
@@ -30,14 +34,25 @@ export class ToastService {
   }
 
   private showToast(message: string, type: ToastMessage['type'], duration: number): void {
+    if (!message) {
+      return;
+    }
+    const now = Date.now();
+    const currentToasts = this.toastsSubject.value;
+    const duplicate = currentToasts.some(t =>
+      t.message === message && t.type === type && now - (t.createdAt ?? 0) < DUPLICATE_WINDOW_MS);
+    if (duplicate) {
+      return;
+    }
+
     const toast: ToastMessage = {
       id: ++this.toastId,
       message,
       type,
-      duration
+      duration,
+      createdAt: now
     };
 
-    const currentToasts = this.toastsSubject.value;
     this.toastsSubject.next([...currentToasts, toast]);
 
     // Auto remove toast after duration

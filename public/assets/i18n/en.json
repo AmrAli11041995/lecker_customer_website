@@ -3,9 +3,16 @@
     "TITLE": "Lecker Shop",
     "CART": "Cart",
     "WISHLIST": "Wishlist",
-    "NAV": { "HOME": "Home", "SHOP": "Shop", "CONTACT": "Contact" },
+    "NAV": {
+      "HOME": "Home",
+      "SHOP": "Shop",
+      "CONTACT": "Contact"
+    },
     "CART_LABEL": "Shopping cart:",
-    "LANG": { "EN": "English", "DE": "German" },
+    "LANG": {
+      "EN": "English",
+      "DE": "German"
+    },
     "SIGN_OUT": "Sign Out",
     "SIGN_IN": "Sign In"
   },
@@ -22,7 +29,9 @@
         "PHONE": "Phone Number*",
         "DESCRIPTION": "Description"
       },
-      "BUTTON": { "SEND": "Send Request" },
+      "BUTTON": {
+        "SEND": "Send Request"
+      },
       "ERROR": {
         "NAME_REQUIRED": "Name is required",
         "EMAIL_REQUIRED": "Email is required",
@@ -31,10 +40,22 @@
       }
     },
     "FEATURES": {
-      "DELIVERY": { "TITLE": "Earliest Delivery", "SUBTITLE": "Delivery in 3 Hours*" },
-      "SUPPORT": { "TITLE": "Support 24/7", "SUBTITLE": "Happily Delivering" },
-      "PAYMENTS": { "TITLE": "Secure Payments", "SUBTITLE": "All Major Credit & Debit Cards" },
-      "PROMISE": { "TITLE": "Our Promise", "SUBTITLE": "100% satisfied Customers" }
+      "DELIVERY": {
+        "TITLE": "Earliest Delivery",
+        "SUBTITLE": "Delivery in 3 Hours*"
+      },
+      "SUPPORT": {
+        "TITLE": "Support 24/7",
+        "SUBTITLE": "Happily Delivering"
+      },
+      "PAYMENTS": {
+        "TITLE": "Secure Payments",
+        "SUBTITLE": "All Major Credit & Debit Cards"
+      },
+      "PROMISE": {
+        "TITLE": "Our Promise",
+        "SUBTITLE": "100% satisfied Customers"
+      }
     },
     "SHIPPING": {
       "HEADLINE": "The shipping costs for your purchase in our online shop are €5.90 within Germany.",
@@ -52,7 +73,12 @@
     "RESET_FILTERS": "Reset filters"
   },
   "PRODUCT": {
-    "WISHLIST": { "ADD": "Add to Wishlist", "REMOVE": "Remove from Wishlist" },
+    "WISHLIST": {
+      "ADD": "Add to Wishlist",
+      "REMOVE": "Remove from Wishlist",
+      "ADDED": "{{name}} added to the wishlist.",
+      "REMOVED": "{{name}} removed from the wishlist."
+    },
     "VIEW": "View Product",
     "IN_STOCK": "In Stock",
     "OUT_OF_STOCK": "Out of Stock",
@@ -62,11 +88,24 @@
     "OFF": "Off",
     "BRAND": "Brand",
     "CATEGORY": "Category:",
-    "TAG": "Tag:"
+    "TAG": "Tag:",
+    "MIN_ORDER": "Minimum order: {{min}}",
+    "MIN_ORDER_ADJUSTED": "You can order at least {{min}} of {{name}}.",
+    "MAX_ORDER_ADJUSTED": "Only {{max}} of {{name}} are available.",
+    "LOGIN_TO_SEE_PRICES": "Log in to see prices",
+    "OUT_OF_STOCK_MESSAGE": "This product is currently out of stock.",
+    "ADDED_TO_CART": "{{quantity}} × {{name}} added to the cart."
   },
-  "PRODUCT_DETAIL": { "WORKS": "Product detail works!" },
-  "PRODUCT_LIST": { "WORKS": "Product list works!" },
-  "COMMON": { "NA": "N/A" },
+  "PRODUCT_DETAIL": {
+    "WORKS": "Product detail works!"
+  },
+  "PRODUCT_LIST": {
+    "WORKS": "Product list works!"
+  },
+  "COMMON": {
+    "NA": "N/A",
+    "OPTIONAL": "optional"
+  },
   "LOGIN": {
     "WELCOME_TITLE": "Welcome Back!",
     "WELCOME_SUBTITLE": "Sign in to continue shopping",
@@ -79,11 +118,15 @@
     "OR_CONTINUE_WITH": "Or continue with",
     "DONT_HAVE_ACCOUNT": "Don't have an account?",
     "SIGN_UP": "Sign up",
-    "ENTER_AS_GUEST_PREFIX": "Enter",
-    "ENTER_AS_GUEST": "As a guest",
+    "ENTER_AS_GUEST_PREFIX": "Continue",
+    "ENTER_AS_GUEST": "as a guest",
     "CANDY_ALT": "Candy",
     "LOGO_ALT": "Lecker 24",
-    "UI_ONLY_ALERT": "Login UI only - no authentication implemented"
+    "UI_ONLY_ALERT": "Login UI only - no authentication implemented",
+    "FAILED": "Login failed. Please try again.",
+    "NO_CUSTOMER_ACCOUNT": "No customer account was found for this email address.",
+    "NOT_APPROVED": "Your account is waiting for approval. You can log in once it has been approved.",
+    "PASSWORD_REQUIRED": "Password is required"
   },
   "REGISTER": {
     "WELCOME_TITLE": "Join Lecker!",
@@ -105,32 +148,49 @@
     "USERNAME": "Username",
     "ENTER_USERNAME": "Enter UserName",
     "COMPANY_NAME": "Company Name",
-    "ENTER_COMPANY_NAME": "Enter Company Name", 
-    "TAX_ID": "Tax ID", 
+    "ENTER_COMPANY_NAME": "Enter Company Name",
+    "TAX_ID": "Tax ID",
     "ENTER_TAX_ID": "Enter Tax ID",
     "PLACEHOLDERS": {
       "FIRST_NAME": "John",
       "LAST_NAME": "Doe",
       "EMAIL": "john@example.com",
-      "PHONE": "555-0000",
+      "PHONE": "+49 170 1234567",
       "PASSWORD": "Create a password",
       "CONFIRM_PASSWORD": "Confirm password",
       "SELECT_COUNTRY": "Select your country"
     },
-    "COUNTRIES": { "US": "United States", "UK": "United Kingdom", "UAE": "United Arab Emirates", "SA": "Saudi Arabia", "EG": "Egypt" },
+    "COUNTRIES": {
+      "US": "United States",
+      "UK": "United Kingdom",
+      "UAE": "United Arab Emirates",
+      "SA": "Saudi Arabia",
+      "EG": "Egypt"
+    },
     "ERROR": {
       "FILL_ALL_FIELDS": "Please fill in all fields",
       "PASSWORD_MISMATCH": "Passwords do not match!",
       "ACCEPT_TERMS": "Please accept the terms and conditions",
-      "REGISTRATION_SUCCESS": "Registration successful!",
+      "REGISTRATION_SUCCESS": "Registration received. Your account is waiting for approval.",
       "UPLOAD_FILE": "Please upload a file",
       "USERNAME_REQUIRED": "Username is required",
       "COMPANY_NAME_REQUIRED": "Company name is required",
       "TAX_ID_REQUIRED": "Tax ID is required",
       "FIRST_NAME_REQUIRED": "First name is required",
-      "LAST_NAME_REQUIRED": "Last name is required"
+      "LAST_NAME_REQUIRED": "Last name is required",
+      "FAILED": "Registration failed. Please check your details.",
+      "TAX_ID_INVALID": "Please enter a valid tax ID / VAT number (5–20 letters or digits)",
+      "FILE_TYPE": "Please choose a PDF, JPG or PNG file.",
+      "FILE_SIZE": "The file is too large (max. 5 MB)."
     },
-    "UI_ONLY_ALERT": "Registration UI only - no backend integration"
+    "UI_ONLY_ALERT": "Registration UI only - no backend integration",
+    "SUCCESS_TITLE": "Thank you for registering!",
+    "PENDING_APPROVAL": "Your account is waiting for approval. You will be able to log in once it has been approved.",
+    "REGISTRATION_RECEIVED": "Registration received. Your account is waiting for approval.",
+    "FILE_LABEL": "Document (optional)",
+    "FILE_HINT": "PDF, JPG or PNG, max. 5 MB",
+    "REMOVE_FILE": "Remove file",
+    "APPROVAL_NOTE": "New accounts are checked by our team. You can log in once your account has been approved."
   },
   "HERO_BANNER": {
     "LIMITED_TIME_OFFER": "LIMITED TIME OFFER",
@@ -180,9 +240,20 @@
     "PLACE_ORDER": "Place Order",
     "FREE": "Free",
     "Clear": "Clear",
-    "PAYMENT_METHODS": { "cash": "Cash on Delivery", "other": "Other" }
+    "PAYMENT_METHODS": {
+      "cash": "Cash on Delivery",
+      "other": "Other"
+    },
+    "DISCOUNT": "Discount"
   },
-  "CART_TOTAL": { "TITLE": "Cart Total", "SUBTOTAL": "Subtotal", "SHIPPING": "Shipping", "TOTAL": "Total", "PROCEED_TO_CHECKOUT": "Proceed to checkout", "FREE": "Free" },
+  "CART_TOTAL": {
+    "TITLE": "Cart Total",
+    "SUBTOTAL": "Subtotal",
+    "SHIPPING": "Shipping",
+    "TOTAL": "Total",
+    "PROCEED_TO_CHECKOUT": "Proceed to checkout",
+    "FREE": "Free"
+  },
   "CART_TABLE": {
     "PRODUCT": "Product",
     "PRICE": "Price",
@@ -194,17 +265,40 @@
     "RETURN_TO_SHOP": "Return to shop",
     "UPDATE_CART": "Update Cart"
   },
-  "CART": { "TITLE": "My Shopping Cart" },
-  "WISHLIST": { "TITLE": "My Wishlist", "EMPTY": "Your wishlist is empty." },
+  "CART": {
+    "TITLE": "My Shopping Cart",
+    "EMPTY": "Your cart is empty."
+  },
+  "WISHLIST": {
+    "TITLE": "My Wishlist",
+    "EMPTY": "Your wishlist is empty."
+  },
   "COUPON_CODE": {
     "TITLE": "Coupon Code",
     "PLACEHOLDER": "Enter code",
     "APPLIED": "Applied",
     "APPLY": "Apply Coupon",
     "REMOVE": "Remove",
-    "ERROR": { "REQUIRED": "Please enter a coupon code", "INVALID": "Invalid coupon code" }
+    "ERROR": {
+      "REQUIRED": "Please enter a coupon code",
+      "INVALID": "Invalid coupon code"
+    }
   },
-  "SEARCH_BAR": { "PLACEHOLDER": "Search For Product", "ALL_CATEGORIES": "All Categories", "SORT_BY": "Sort by:", "RESULTS_FOUND": "{{count}} Results Found" },
+  "SEARCH_BAR": {
+    "PLACEHOLDER": "Search For Product",
+    "ALL_CATEGORIES": "All Categories",
+    "SORT_BY": "Sort by:",
+    "RESULTS_FOUND": "{{count}} Results Found",
+    "SORT": {
+      "ALL": "All",
+      "LATEST": "Latest",
+      "PRICE_LOW_HIGH": "Price: low to high",
+      "PRICE_HIGH_LOW": "Price: high to low",
+      "RATING": "Rating",
+      "NAME_AZ": "Name A–Z",
+      "NAME_ZA": "Name Z–A"
+    }
+  },
   "CONTACT": {
     "PAGE_TITLE": "Contact Us",
     "GET_IN_TOUCH": "Get In Touch",
@@ -213,13 +307,30 @@
     "PHONE": "Phone",
     "EMAIL": "Email",
     "SEND_MESSAGE": "Send us a Message",
-    "FORM": { "NAME": "Name", "EMAIL": "Email", "SUBJECT": "Subject", "MESSAGE": "Message" },
-    "PLACEHOLDERS": { "NAME": "Your full name", "EMAIL": "your.email@example.com", "MESSAGE": "Tell us more about your inquiry..." },
-    "BUTTON": { "SUBMIT": "Send Message", "SENDING": "Sending..." },
+    "FORM": {
+      "NAME": "Name",
+      "EMAIL": "Email",
+      "SUBJECT": "Subject",
+      "MESSAGE": "Message"
+    },
+    "PLACEHOLDERS": {
+      "NAME": "Your full name",
+      "EMAIL": "your.email@example.com",
+      "MESSAGE": "Tell us more about your inquiry..."
+    },
+    "BUTTON": {
+      "SUBMIT": "Send Message",
+      "SENDING": "Sending..."
+    },
     "SUCCESS": "Your message has been sent successfully!"
   },
-  "FORM_ERRORS":
-   { "REQUIRED": "{{field}} is required", "EMAIL": "Please enter a valid email address", "MINLENGTH": "{{field}} must be at least {{length}} characters" },
+  "FORM_ERRORS": {
+    "REQUIRED": "{{field}} is required",
+    "EMAIL": "Please enter a valid email address",
+    "MINLENGTH": "{{field}} must be at least {{length}} characters",
+    "FILL_REQUIRED": "Please fill in all required fields correctly.",
+    "MAXLENGTH": "{{field}} can have at most {{length}} characters"
+  },
   "BILLING": {
     "TITLE": "Billing Information",
     "FIRST_NAME": "First Name",
@@ -230,8 +341,74 @@
       "FIRST_NAME": "Your first name",
       "LAST_NAME": "Your last name",
       "SELECT_COUNTRY": "Select Country",
-      "SELECT_CITY": "Select City"
+      "SELECT_CITY": "Select City",
+      "STREET_ADDRESS": "Street and house number",
+      "CITY": "City",
+      "PHONE": "+49 170 1234567"
     },
-    "ERROR": { "PHONE_PATTERN": "Please enter a valid phone number", "MinValue": "Order Value Is Less Than Minumm Order Value" }
+    "ERROR": {
+      "PHONE_PATTERN": "Please enter a valid phone number",
+      "MinValue": "Order Value Is Less Than Minumm Order Value"
+    },
+    "COMPANY_NAME": "Company name",
+    "STREET_ADDRESS": "Street address",
+    "EMAIL": "Email address",
+    "PHONE": "Phone"
+  },
+  "ERRORS": {
+    "TIMEOUT": "The server took too long to answer. Please try again.",
+    "SERVER": "Server error. Please try again later.",
+    "NETWORK": "Network error. Check your connection.",
+    "NOT_FOUND": "Requested resource not found.",
+    "UNAUTHORIZED": "Your session has expired. Please log in again.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "BAD_REQUEST": "Bad request. Please check your input.",
+    "UNEXPECTED": "An unexpected error occurred.",
+    "LOAD_PRODUCTS": "Products could not be loaded. Please try again."
+  },
+  "SHIPPING_NOTE": "Shipping costs are added when your order is processed.",
+  "SHOP": {
+    "NO_RESULTS": "No products found."
+  },
+  "FILTER": {
+    "TITLE": "Filter",
+    "CLEAR": "Clear",
+    "APPLY": "Apply",
+    "CATEGORIES": "All Categories",
+    "PRICE": "Price",
+    "RATING": "Rating",
+    "TAGS": "Popular Tags",
+    "RATING_AND_UP": "{{value}} & up"
+  },
+  "CHECKOUT": {
+    "CART_EMPTY": "Your cart is empty. Please add some products first.",
+    "COUPON_REGISTERED_ONLY": "Coupons can only be used by registered customers.",
+    "COUPON_APPLIED": "Coupon \"{{code}}\" applied.",
+    "COUPON_INVALID": "This coupon cannot be used.",
+    "FILL_BILLING": "Please fill in all required billing information.",
+    "MIN_ORDER_ERROR": "You can order at least {{min}} of product: {{name}}",
+    "ORDER_PLACED": "Your order has been placed.",
+    "ORDER_FAILED": "Your order could not be placed. Please try again.",
+    "ORDER_NOT_PLACED": "Your order was not placed:",
+    "BACK_TO_CART": "Back to the cart",
+    "CONFIRMATION_TITLE": "Thank you for your order!",
+    "CONFIRMATION_NUMBER": "Your order number is",
+    "CONFIRMATION_TEXT": "We have received your order and will send you a confirmation by email.",
+    "CONTINUE_SHOPPING": "Continue shopping"
+  },
+  "COUNTRIES": {
+    "DE": "Germany",
+    "AT": "Austria",
+    "CH": "Switzerland",
+    "NL": "Netherlands",
+    "BE": "Belgium",
+    "LU": "Luxembourg",
+    "FR": "France",
+    "IT": "Italy",
+    "ES": "Spain",
+    "DK": "Denmark",
+    "PL": "Poland",
+    "CZ": "Czech Republic",
+    "UK": "United Kingdom"
   }
 }

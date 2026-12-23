@@ -5,7 +5,7 @@ import { Category } from '../../../features/products/models/product.model';
 import { HomeService } from '../../../features/home/services/home.service';
 import { AuthRoutingModule } from "../../../features/auth/auth-routing.module";
 import { TranslateModule } from '@ngx-translate/core';
-import { environment } from '../../../../environments/environment.development';
+import { fileUrl } from '../../utils/api.utils';
 import { PaginationComponent } from '../pagination/pagination.component';
 import { FallbackImageDirective } from '../../directives/fallback-image.directive';
 
@@ -22,7 +22,7 @@ export class CategoriesSectionComponent {
   @Input() categories: Category[] = [];
   @Input() currentPage: number = 1;
   @Input() totalPages: number = 1;
-  fileBaseURL = environment.fileBaseURL;
+  imageUrl = fileUrl;
   // Display 6 categories with image placeholders
   // categories: Category[] = [];
   // categories: (Category & { image: string })[] = [];

@@ -1,25 +1,31 @@
 <div class="cart-page">
   <div class="cart-container">
     <h1 class="cart-title">{{ 'CART.TITLE' | translate }}</h1>
-    
-    <div class="cart-layout">
+
+    <div class="cart-empty" *ngIf="!cart.items.length">
+      <p>{{ 'CART.EMPTY' | translate }}</p>
+      <button class="return-to-shop-btn" (click)="onReturnToShop()">{{ 'CART_TABLE.RETURN_TO_SHOP' | translate }}</button>
+    </div>
+
+    <div class="cart-layout" *ngIf="cart.items.length">
       <!-- Left Column - Cart Table -->
       <div class="cart-table-column">
         <app-cart-table
           [cartItems]="cart.items"
           (quantityChange)="onQuantityChange($event)"
+          (quantityAdjusted)="onQuantityAdjusted($event)"
           (removeItem)="onRemoveItem($event)"
           (returnToShop)="onReturnToShop()"
-          (updateCart)="onUpdateCart()"
         ></app-cart-table>
       </div>
-      
+
       <!-- Right Column - Cart Total -->
       <div class="cart-total-column">
         <app-cart-total
           [subtotal]="cart.subtotal"
           [shipping]="cart.shipping"
           [total]="cart.total"
+          [canCheckout]="cart.items.length > 0"
           (proceedToCheckout)="onProceedToCheckout()"
         ></app-cart-total>
       </div>

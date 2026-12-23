@@ -1,14 +1,22 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { CustomerService } from '../../services/customer.service';
-
 import { LanguageSelectorComponent } from '../../../../shared/components/language-selector/language-selector.component';
 import { ApiResponse } from '../../../../shared/models/apiResponse.model';
+import { apiErrorMessage, apiErrors } from '../../../../shared/utils/api.utils';
+
+/** Phone: optional leading +, then 6-20 digits/spaces/dashes/brackets/slashes, at least 6 digits (L-24). */
+const PHONE_PATTERN = /^\+?[0-9\s\-()/]{6,20}$/;
+/** Tax ID / VAT number: 5-20 letters, digits, spaces, dashes, dots or slashes, e.g. DE123456789 or 12/345/67890 (L-24). */
+const TAX_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9\s\-./]{3,18}[A-Za-z0-9]$/;
+/** The file is optional (M-10). When given: PDF or image, at most 5 MB. */
+const ALLOWED_FILE_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+const ALLOWED_FILE_EXTENSIONS = ['.pdf', '.jpg', '.jpeg', '.png'];
+const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-register',
@@ -18,181 +26,119 @@ import { ApiResponse } from '../../../../shared/models/apiResponse.model';
 })
 export class RegisterComponent implements OnInit {
   registerForm!: FormGroup;
-  currentStep: number = 1;
-  showPassword: boolean = false;
   submitted = false;
+  isSubmitting = false;
   selectedFile: File | null = null;
+  fileError: string | null = null;
+  /** Validation messages from the API, all of them (H-28). */
+  serverErrors: string[] = [];
+  /** Set after a successful registration: the account now waits for approval (POR-2). */
+  registered = false;
+  readonly acceptedFileTypes = ALLOWED_FILE_EXTENSIONS.join(',');
 
   constructor(
     private fb: FormBuilder,
     private translate: TranslateService,
-    private authService: AuthService,
     private customerService: CustomerService,
-    private router: Router,
     private toastService: ToastService) { }
 
   ngOnInit() {
     this.registerForm = this.fb.group({
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
+      firstName: ['', [Validators.required, Validators.maxLength(100)]],
+      lastName: ['', [Validators.required, Validators.maxLength(100)]],
       email: ['', [Validators.required, Validators.email]],
-      username: ['', Validators.required],
-      // countryCode: ['+1', Validators.required],
-      phone: ['', Validators.required],
-      companyName: ['', Validators.required],
-      //password: ['', [Validators.required, Validators.minLength(6)]],
-      //confirmPassword: ['', Validators.required],
-      taxId: ['', Validators.required],
-      // agreeTerms: [false, Validators.requiredTrue]
+      phone: ['', [Validators.required, Validators.pattern(PHONE_PATTERN), this.minDigits(6)]],
+      companyName: ['', [Validators.required, Validators.maxLength(200)]],
+      taxId: ['', [Validators.required, Validators.pattern(TAX_ID_PATTERN)]],
     });
   }
 
-  togglePassword() {
-    this.showPassword = !this.showPassword;
-  }
-
-  onFileSelected(event: any): void {
-    const file = event.target.files[0];
-    if (file) {
-      this.handleFile(file);
-    }
-  }
-
-  handleFile(file: File): void {
-    // if (!file.type.startsWith('image/')) {
-    //     this.messageService.add({ severity: 'error', summary: 'Error', detail: 'Please select an image file' });
-    //     return;
-    // }
-    this.selectedFile = file;
-    const reader = new FileReader();
-    reader.onload = () => {
-      // this.imagePreview = reader.result as string;
+  private minDigits(min: number) {
+    return (control: any) => {
+      const digits = String(control.value ?? '').replace(/\D/g, '');
+      return control.value && digits.length < min ? { minDigits: true } : null;
     };
-    reader.readAsDataURL(file);
   }
 
-
-  nextStep() {
-    if (this.currentStep === 1) {
-      // Validate step 1 fields
-      const step1Fields = ['firstName', 'lastName', 'email', 'phone', 'countryCode', 'country'];
-      let isStepValid = true;
-
-      step1Fields.forEach(field => {
-        const control = this.registerForm.get(field);
-        if (control?.invalid) {
-          control.markAsTouched();
-          isStepValid = false;
-        }
-      });
-
-      if (!isStepValid) {
-        alert(this.translate.instant('REGISTER.ERROR.FILL_ALL_FIELDS'));
-        return;
-      }
-      this.currentStep = 2;
-    }
+  showError(field: string, error: string): boolean {
+    const control = this.registerForm.get(field);
+    return !!control && (this.submitted || control.touched) && control.hasError(error);
   }
 
-  previousStep() {
-    if (this.currentStep === 2) {
-      this.currentStep = 1;
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files && input.files[0];
+    this.fileError = null;
+    this.selectedFile = null;
+    if (!file) {
+      return;
     }
+    const name = file.name.toLowerCase();
+    const typeOk = ALLOWED_FILE_TYPES.includes(file.type) || ALLOWED_FILE_EXTENSIONS.some(ext => name.endsWith(ext));
+    if (!typeOk) {
+      this.fileError = this.translate.instant('REGISTER.ERROR.FILE_TYPE');
+      input.value = '';
+      return;
+    }
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      this.fileError = this.translate.instant('REGISTER.ERROR.FILE_SIZE');
+      input.value = '';
+      return;
+    }
+    this.selectedFile = file;
+  }
+
+  removeFile(input: HTMLInputElement): void {
+    this.selectedFile = null;
+    this.fileError = null;
+    input.value = '';
   }
 
   onSubmit() {
     this.submitted = true;
-    if (this.registerForm.invalid) {
+    this.serverErrors = [];
+    if (this.registerForm.invalid || this.fileError) {
       this.registerForm.markAllAsTouched();
       return;
     }
-    if (this.selectedFile) {
-
+    if (this.isSubmitting) {
+      return;
     }
+    this.isSubmitting = true;
 
-    // const { password, confirmPassword } = this.registerForm.value;
-
-    // Password validation
-    // if (password !== confirmPassword) {
-    //   alert(this.translate.instant('REGISTER.ERROR.PASSWORD_MISMATCH'));
-    //   return;
-    // }
     this.customerService.createCustomer(this.prepareFormData()).subscribe({
       next: (res: ApiResponse<string>) => {
+        this.isSubmitting = false;
         if (res.status === true) {
-          console.log(res);
-          this.toastService.showSuccess(`${this.translate.instant('REGISTER.ERROR.REGISTRATION_SUCCESS')}`);
-          this.router.navigate(['/auth/login']);
+          // The account is created but must be approved before the customer can log in.
+          this.registered = true;
+          this.toastService.showSuccess(this.translate.instant('REGISTER.REGISTRATION_RECEIVED'));
         } else {
-          this.toastService.showError(res.message!);
+          this.serverErrors = apiErrors(res);
+          this.toastService.showError(apiErrorMessage(res, this.translate.instant('REGISTER.ERROR.FAILED')));
         }
       },
-      error: (er) => {
-        console.log(er);
+      error: (err) => {
+        // The interceptor already showed a toast; keep the details on the page.
+        this.isSubmitting = false;
+        this.serverErrors = apiErrors(err?.error);
       }
     });
-    //   let body= this.registerForm.value;
-
-    //   body.roleId = 'Customer'
-    //   this.authService.register(body).subscribe((res:any )=>{
-    //       
-    //         console.log(res);
-
-    //   },
-    // (er)=>{ 
-    //    ;
-    //   console.log(er);
-    // })
-    // this.authService.register(body).subscribe({
-    //     next: (res) => {
-    //        
-    //       console.log(res);
-    //       this.customerService.createCustomer(this.registerForm.value).subscribe({
-    //         next: (res) => {
-    //            ;
-    //           console.log(res);
-    //           this.toastService.showSuccess(`Registration successful!`);
-    //           this.router.navigate(['/auth/login']);
-    //           // alert(this.translate.instant('LOGIN.UI_ONLY_ALERT'));
-    //         },
-    //         error: (err) => {
-    //            ;
-    //           console.log(err);
-    //           alert(this.translate.instant('LOGIN.UI_ONLY_ALERT'));
-    //         }
-    //       });
-    //       // this.toastService.showSuccess(`Registration successful!`);
-    //       // this.router.navigate(['/home']);
-    //       // alert(this.translate.instant('LOGIN.UI_ONLY_ALERT'));
-    //     },
-    //     error: (err) => {
-    //        ;
-    //       console.log(err);
-    //       alert(this.translate.instant('LOGIN.UI_ONLY_ALERT'));
-    //     }
-    //   });
-    // This is just UI - no actual registration
-    // console.log('Registration attempted with:', {
-    //   ...this.registerForm.value,
-    //   password: '***',
-    //   confirmPassword: '***'
-    // });
-
-    // alert(this.translate.instant('REGISTER.UI_ONLY_ALERT'));
   }
 
   prepareFormData(): FormData {
+    const v = this.registerForm.value;
     const formData = new FormData();
-    formData.append('firstName', this.registerForm.value.firstName);
-    formData.append('lastName', this.registerForm.value.lastName);
-    formData.append('email', this.registerForm.value.email);
-    formData.append('phoneNumber', this.registerForm.value.phone);
-    formData.append('companyName', this.registerForm.value.companyName);
-    formData.append('taxID', this.registerForm.value.taxId);
+    formData.append('firstName', (v.firstName ?? '').trim());
+    formData.append('lastName', (v.lastName ?? '').trim());
+    formData.append('email', (v.email ?? '').trim());
+    formData.append('phoneNumber', (v.phone ?? '').trim());
+    formData.append('companyName', (v.companyName ?? '').trim());
+    formData.append('taxID', (v.taxId ?? '').trim());
+    // The file is optional (M-10): only sent when the customer picked one.
     if (this.selectedFile) {
       formData.append('customerFile', this.selectedFile);
     }
-
     return formData;
   }
 }

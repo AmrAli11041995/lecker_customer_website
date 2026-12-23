@@ -22,8 +22,12 @@
       <p class="welcome-subtitle">{{ 'LOGIN.WELCOME_SUBTITLE' | translate }}</p>
     </div>
 
+    <!-- Messages (H-28) -->
+    <div class="form-message info" *ngIf="infoMessage" role="status">{{ infoMessage }}</div>
+    <div class="form-message error-banner" *ngIf="errorMessage" role="alert">{{ errorMessage }}</div>
+
     <!-- Login Form -->
-    <form class="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+    <form class="login-form" [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
       <!-- Email Input -->
       <div class="form-group">
         <label for="email" class="form-label">{{ 'LOGIN.EMAIL_LABEL' | translate }}</label>
@@ -39,7 +43,10 @@
         </div>
         <div class="error"
           *ngIf="(submitted || loginForm.get('email')?.touched) && loginForm.get('email')?.hasError('required')">{{
-          'HOME.CONTACT.ERROR.NAME_REQUIRED' | translate }}</div>
+          'HOME.CONTACT.ERROR.EMAIL_REQUIRED' | translate }}</div>
+        <div class="error"
+          *ngIf="(submitted || loginForm.get('email')?.touched) && loginForm.get('email')?.hasError('email')">{{
+          'HOME.CONTACT.ERROR.EMAIL_INVALID' | translate }}</div>
 
       </div>
 
@@ -55,7 +62,7 @@
           <input [type]="showPassword ? 'text' : 'password'" id="password" class="form-input"
             placeholder="{{ 'LOGIN.PASSWORD_PLACEHOLDER' | translate }}" formControlName="password">
 
-          <button type="button" class="password-toggle" (click)="togglePassword()">
+          <button type="button" class="password-toggle" (click)="togglePassword()" [attr.aria-label]="'LOGIN.TOGGLE_PASSWORD' | translate">
             <svg *ngIf="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
               stroke-width="2">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
@@ -72,7 +79,7 @@
         </div>
         <div class="error"
           *ngIf="(submitted || loginForm.get('password')?.touched) && loginForm.get('password')?.hasError('required')">
-          {{ 'HOME.CONTACT.ERROR.NAME_REQUIRED' | translate }}</div>
+          {{ 'LOGIN.PASSWORD_REQUIRED' | translate }}</div>
 
       </div>
 
@@ -86,15 +93,11 @@
       </div> -->
 
       <!-- Submit Button -->
-      <button type="submit" class="submit-btn">
+      <button type="submit" class="submit-btn" [disabled]="isSubmitting">
         {{ 'LOGIN.SUBMIT' | translate }}
       </button>
     </form>
 
-    <!-- Divider -->
-    <div class="divider">
-      <span class="divider-text">{{ 'LOGIN.OR_CONTINUE_WITH' | translate }}</span>
-    </div>
 
     <!-- Social Login -->
     <!-- <div class="social-login">

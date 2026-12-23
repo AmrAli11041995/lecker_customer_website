@@ -12,7 +12,7 @@
       />
       <div class="product-details">
         <span class="product-name">{{ item.name }} x{{ item.quantity }}</span>
-        <span class="product-price">${{ item.subtotal.toFixed(2) }}</span>
+        <span class="product-price">{{ item.subtotal | currency:'EUR' }}</span>
       </div>
     </div>
   </div>
@@ -23,14 +23,20 @@
       <span class="summary-label"
         >{{ "ORDER_SUMMARY.SUBTOTAL" | translate }}:</span
       >
-      <span class="summary-value">${{ orderSummary.subtotal.toFixed(2) }}</span>
+      <span class="summary-value">{{ orderSummary.subtotal | currency:'EUR' }}</span>
     </div>
 
     <div class="summary-row">
       <span class="summary-label"
         >{{ "ORDER_SUMMARY.SHIPPING" | translate }}:</span
       >
-      <span class="summary-value">{{ getShippingText() }}</span>
+      <span class="summary-value" *ngIf="orderSummary.shipping > 0">{{ orderSummary.shipping | currency:'EUR' }}</span>
+      <span class="summary-value shipping-note" *ngIf="orderSummary.shipping <= 0">{{ 'SHIPPING_NOTE' | translate }}</span>
+    </div>
+
+    <div class="summary-row" *ngIf="orderSummary.discount > 0">
+      <span class="summary-label">{{ "ORDER_SUMMARY.DISCOUNT" | translate }}:</span>
+      <span class="summary-value">−{{ orderSummary.discount | currency:'EUR' }}</span>
     </div>
 
     <div class="summary-row total-row">
@@ -38,7 +44,7 @@
         >{{ "ORDER_SUMMARY.TOTAL" | translate }}:</span
       >
       <span class="summary-value total-value"
-        >${{ orderSummary.total.toFixed(2) }}</span
+        >{{ orderSummary.total | currency:'EUR' }}</span
       >
     </div>
   </div>
@@ -96,10 +102,7 @@
   </div>
 
   <!-- Place Order Button -->
-  <button class="place-order-btn" (click)="onPlaceOrder()">
+  <button class="place-order-btn" (click)="onPlaceOrder()" [disabled]="isPlacingOrder">
     {{ "ORDER_SUMMARY.PLACE_ORDER" | translate }}
   </button>
 </div>
-
-<!-- Toast Notifications -->
-<app-toast></app-toast>

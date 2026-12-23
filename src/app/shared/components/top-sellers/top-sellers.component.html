@@ -18,8 +18,8 @@
     <div class="cards" #track>
       <div class="card" *ngFor="let p of products">
         <div class="image-wrap">
-          <img *ngIf="p.image" [src]="fileBaseURL + (p.image.imageUrl )" [alt]="p.name" />
-          <img *ngIf="!p.image" src="assets/img/cookies.png" [alt]="p.name" />
+          <img *ngIf="p.image?.imageUrl" [src]="imageUrl(p.image?.imageUrl)" [alt]="p.name" fallbackImage="assets/img/empty-default.png" />
+          <img *ngIf="!p.image?.imageUrl" src="assets/img/cookies.png" [alt]="p.name" />
         </div>
         <div class="meta">
           <h3>{{ p.name }}</h3>

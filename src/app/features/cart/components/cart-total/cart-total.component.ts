@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { TranslateModule } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-cart-total',
@@ -10,17 +10,16 @@ import { TranslateModule, TranslateService } from '@ngx-translate/core';
   styleUrl: './cart-total.component.scss'
 })
 export class CartTotalComponent {
-  constructor(private translate: TranslateService) {}
   @Input() subtotal: number = 0;
   @Input() shipping: number = 0;
   @Input() total: number = 0;
+  /** Checkout is only offered for a non-empty cart (L-25). */
+  @Input() canCheckout: boolean = true;
   @Output() proceedToCheckout = new EventEmitter<void>();
 
   onProceedToCheckout(): void {
-    this.proceedToCheckout.emit();
-  }
-
-  getShippingText(): string {
-    return this.shipping === 0 ? this.translate.instant('CART_TOTAL.FREE') : `${this.shipping.toFixed(2)}`;
+    if (this.canCheckout) {
+      this.proceedToCheckout.emit();
+    }
   }
 }

@@ -6,6 +6,12 @@ export interface CartItem {
   price: number;
   quantity: number;
   subtotal: number;
+  /** Base (list) price before the product discount, for display only. */
+  basePrice?: number;
+  /** Minimum quantity per order (K3); 1 when the product has none. */
+  minimumOrder?: number;
+  /** Maximum quantity (available stock when known). */
+  maxQuantity?: number;
 }
 
 export interface Cart {

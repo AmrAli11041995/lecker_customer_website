@@ -1,28 +1,52 @@
 <div class="checkout-page">
   <div class="checkout-container">
-    <div class="checkout-layout">
-      <!-- Left Column - Billing Form -->
-      <div class="billing-form-column">
-        <app-billing-form
-          (billingInfoChange)="onBillingInfoChange($event)"
-        ></app-billing-form>
-      </div>
-      
-      <!-- Right Column - Order Summary -->
-      <div class="order-summary-column">
-        <app-order-summary
-          [orderSummary]="orderSummary"
-          [selectedPaymentMethod]="selectedPaymentMethod"
-          [appliedCopoun]="appliedCopounToggle"
-          (paymentMethodChange)="onPaymentMethodChange($event)"
-          (placeOrder)="onPlaceOrder()"
-          (couponApplied)="onCouponApplied($event)"
-          (clearCoupon)="onClearCoupon($event)"
-        ></app-order-summary>
+
+    <!-- Order confirmation (M-18) -->
+    <div class="order-confirmation" *ngIf="placedOrder; else checkoutForm" role="status">
+      <div class="confirmation-icon">✓</div>
+      <h1>{{ 'CHECKOUT.CONFIRMATION_TITLE' | translate }}</h1>
+      <p *ngIf="placedOrder.orderNumber">
+        {{ 'CHECKOUT.CONFIRMATION_NUMBER' | translate }} <strong class="order-number">{{ placedOrder.orderNumber }}</strong>
+      </p>
+      <p>{{ 'CHECKOUT.CONFIRMATION_TEXT' | translate }}</p>
+      <div class="confirmation-actions">
+        <button class="continue-btn" (click)="onContinueShopping()">{{ 'CHECKOUT.CONTINUE_SHOPPING' | translate }}</button>
+        <a routerLink="/home" class="home-link">{{ 'HEADER.NAV.HOME' | translate }}</a>
       </div>
     </div>
+
+    <ng-template #checkoutForm>
+      <!-- Reasons the order was refused, e.g. minimum order or stock (H-26) -->
+      <div class="order-errors" *ngIf="orderErrors.length" role="alert">
+        <strong>{{ 'CHECKOUT.ORDER_NOT_PLACED' | translate }}</strong>
+        <ul>
+          <li *ngFor="let e of orderErrors">{{ e }}</li>
+        </ul>
+        <a routerLink="/cart">{{ 'CHECKOUT.BACK_TO_CART' | translate }}</a>
+      </div>
+
+      <div class="checkout-layout" *ngIf="orderSummary">
+        <!-- Left Column - Billing Form -->
+        <div class="billing-form-column">
+          <app-billing-form
+            (billingInfoChange)="onBillingInfoChange($event)"
+          ></app-billing-form>
+        </div>
+
+        <!-- Right Column - Order Summary -->
+        <div class="order-summary-column">
+          <app-order-summary
+            [orderSummary]="orderSummary"
+            [selectedPaymentMethod]="selectedPaymentMethod"
+            [appliedCopoun]="appliedCopounToggle"
+            [isPlacingOrder]="isPlacingOrder"
+            (paymentMethodChange)="onPaymentMethodChange($event)"
+            (placeOrder)="onPlaceOrder()"
+            (couponApplied)="onCouponApplied($event)"
+            (clearCoupon)="onClearCoupon($event)"
+          ></app-order-summary>
+        </div>
+      </div>
+    </ng-template>
   </div>
 </div>
-
-<!-- Toast Notifications -->
-<app-toast></app-toast>

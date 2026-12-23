@@ -88,3 +88,25 @@
     gap: 16px;
   }
 }
+
+// Empty cart (L-25): no checkout button, just a way back to the shop.
+.cart-empty {
+  text-align: center;
+  padding: 48px 16px;
+  color: #6b7280;
+
+  p {
+    margin-bottom: 16px;
+    font-size: 16px;
+  }
+
+  .return-to-shop-btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #E2B808;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}

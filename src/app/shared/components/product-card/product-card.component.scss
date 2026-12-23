@@ -506,3 +506,17 @@
     border-radius: 6px;
   }
 }
+
+// Minimum order (M-39)
+.min-order-note {
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+// Guest call to action (M-40)
+.add-to-cart-btn.login-cta {
+  background: white;
+  color: #b8940a;
+  border: 1px solid #E2B808;
+}

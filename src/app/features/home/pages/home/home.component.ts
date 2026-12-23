@@ -7,7 +7,6 @@ import { ProductCardComponent } from '../../../../shared/components/product-card
 import { ProductGridComponent } from '../../../../shared/components/product-grid/product-grid.component';
 import { PaginationComponent } from '../../../../shared/components/pagination/pagination.component';
 import { ProductModalComponent } from '../../../../shared/components/product-modal/product-modal.component';
-import { ToastComponent } from '../../../../shared/components/toast/toast.component';
 import { DataService } from '../../../../shared/services/data.service';
 import { CategoriesSectionComponent } from '../../../../shared/components/categories-section/categories-section.component';
 import { TopSellersComponent } from '../../../../shared/components/top-sellers/top-sellers.component';
@@ -18,7 +17,9 @@ import { HomeService } from '../../services/home.service';
 import { ProductService } from '../../../products/services/product.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EmailService } from '../../services/email.service';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { toPagedResult } from '../../../../shared/utils/api.utils';
+import { hasDisplayName } from '../../../../shared/utils/product.utils';
 
 @Component({
   selector: 'app-home',
@@ -29,8 +30,7 @@ import { TranslateModule } from '@ngx-translate/core';
     TopSellersComponent,
     ProductModalComponent,
     ReactiveFormsModule,
-    TranslateModule,
-    ToastComponent
+    TranslateModule
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
@@ -66,7 +66,8 @@ export class HomeComponent implements OnInit {
     private emailService: EmailService,
     private cartService: CartService,
     private fb: FormBuilder,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private translate: TranslateService
   ) { }
 
   ngOnInit() {
@@ -97,8 +98,7 @@ export class HomeComponent implements OnInit {
       pageNumber: this.currentCategoryPage,
       pageSize: 6,
     }).subscribe((res) => {
-      ;
-      this.categories = [...res.entities.items]
+      this.categories = [...(res?.entities?.items ?? [])]
       this.totalCategoryPages = res.entities.totalPages;
       this.currentCategoryPage = res.entities.currentPage;
     });
@@ -110,28 +110,21 @@ export class HomeComponent implements OnInit {
   loadProducts() {
     this.productService.GetProducts({
       pageNumber: 1,
-      pageSize: 10,
+      pageSize: 12,
       searchTerm: null,
       tagIds: [],
       rate: null,
       sortBy: null,
     }).subscribe({
       next: (response) => {
-        ;
-        this.products = response.data;
+        // K4: data is a paged object (old API: a bare array).
+        this.products = toPagedResult<Product>(response?.data, 1, 12).items.filter(p => hasDisplayName(p));
         this.filteredProducts = [...this.products];
         this.sortProducts();
         this.updateSearchOptions();
-      },
-      error: (error) => {
-        console.error('Error loading products:', error);
-        this.toastService.showError('Failed to load products. Please try again.');
       }
+      // HTTP errors are shown once by the error interceptor.
     });
-    // this.products = this.dataService.getDummyProducts();
-    // this.filteredProducts = [...this.products];
-    // this.sortProducts();
-    // this.updateSearchOptions();
   }
 
   onSearchChange(query: string) {
@@ -200,14 +193,12 @@ export class HomeComponent implements OnInit {
   }
 
   onAddToCart(product: Product) {
-    // if (!product.isInStock) {
-    //   this.toastService.showError('This product is currently out of stock');
-    //   return;
-    // }
-    console.log('Added to cart:', product);
-
-    // this.cartService.addItem(product);
-    // this.toastService.showSuccess(`${product.name} added to cart!`);
+    if (!product.isInStock) {
+      this.toastService.showError(this.translate.instant('PRODUCT.OUT_OF_STOCK_MESSAGE'));
+      return;
+    }
+    const result = this.cartService.addItem(product, product.orderedQuantity);
+    this.toastService.showSuccess(this.translate.instant('PRODUCT.ADDED_TO_CART', { name: product.name, quantity: result.quantity }));
   }
 
   onAddToWishlist(product: Product) {
@@ -256,14 +247,13 @@ export class HomeComponent implements OnInit {
       return;
     }
     const payload = this.contactForm.value;
-    this.emailService.sendEmail(payload).subscribe(res => {
-      this.toastService.showSuccess('Email sent successfully!');
-      this.contactForm.reset();
-      this.submitted = false;
-    },
-      (er) => {
-        this.toastService.showError('Email not sent!');
-      })
-    console.log('Contact form submitted:', payload);
+    this.emailService.sendEmail(payload).subscribe({
+      next: () => {
+        this.toastService.showSuccess(this.translate.instant('CONTACT.SUCCESS'));
+        this.contactForm.reset();
+        this.submitted = false;
+      }
+      // HTTP errors are shown once by the error interceptor.
+    });
   }
 }

@@ -35,7 +35,7 @@
           <!-- Product Grid -->
           <div class="product-grid">
             <app-product-card
-              *ngFor="let product of paginatedProducts; let i = index"
+              *ngFor="let product of products"
               [product]="product"
               (addToCart)="onAddToCart($event)"
               (addToWishlist)="onAddToWishlist($event)"
@@ -43,8 +43,10 @@
             ></app-product-card>
           </div>
 
-          <!-- Pagination -->
-          <app-pagination
+          <p class="no-results" *ngIf="!products.length">{{ 'SHOP.NO_RESULTS' | translate }}</p>
+
+          <!-- Pagination (server-side: uses the total count from the API, M-29) -->
+          <app-pagination *ngIf="totalPages > 1"
             [currentPage]="currentPage"
             [totalPages]="totalPages"
             (pageChange)="onPageChange($event)"
@@ -63,6 +65,3 @@
   (addToCart)="onModalAddToCart($event)"
   (addToWishlist)="onModalAddToWishlist($event)"
 ></app-product-modal>
-
-<!-- Toast Notifications -->
-<app-toast></app-toast>

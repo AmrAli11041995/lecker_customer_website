@@ -480,3 +480,18 @@ td {
     font-size: 15px;
   }
 }
+
+// Minimum order and discount display (M-39 / M-43)
+.min-order-note {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 4px;
+}
+
+.original-price {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 13px;
+  color: #9ca3af;
+  text-decoration: line-through;
+}

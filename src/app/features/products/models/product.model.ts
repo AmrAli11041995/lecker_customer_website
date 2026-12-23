@@ -19,6 +19,12 @@ export interface Product {
   brand?: string;
   descreption?: string;
   brandId?: number;
+  /** Selling price after discount (from the API). Used when 0 < discountPrice < price. */
+  discountPrice?: number | null;
+  /** Available stock (from the API). */
+  quantity?: number | null;
+  /** Minimum quantity per order line (K3). null/undefined means 1. */
+  minimumOrder?: number | null;
 }
 export interface Image {
   id: number;

@@ -1,30 +1,32 @@
 <div class="billing-form-container">
   <h2 class="form-title">{{ 'BILLING.TITLE' | translate }}</h2>
-  
-  <form [formGroup]="billingForm" (ngSubmit)="onSubmit()">
+
+  <form [formGroup]="billingForm" (ngSubmit)="onSubmit()" novalidate>
     <!-- First Name & Last Name Row -->
     <div class="form-row">
       <div class="form-field">
         <label class="field-label">{{ 'BILLING.FIRST_NAME' | translate }} *</label>
-        <input 
-          type="text" 
+        <input
+          type="text"
           formControlName="firstName"
           placeholder="{{ 'BILLING.PLACEHOLDERS.FIRST_NAME' | translate }}"
           class="form-input"
+          autocomplete="given-name"
           [class.error]="isFieldInvalid('firstName')"
         >
         <div *ngIf="isFieldInvalid('firstName')" class="error-message">
           {{ getFieldError('firstName') }}
         </div>
       </div>
-      
+
       <div class="form-field">
         <label class="field-label">{{ 'BILLING.LAST_NAME' | translate }} *</label>
-        <input 
-          type="text" 
+        <input
+          type="text"
           formControlName="lastName"
           placeholder="{{ 'BILLING.PLACEHOLDERS.LAST_NAME' | translate }}"
           class="form-input"
+          autocomplete="family-name"
           [class.error]="isFieldInvalid('lastName')"
         >
         <div *ngIf="isFieldInvalid('lastName')" class="error-message">
@@ -36,12 +38,13 @@
     <!-- Company Name Row -->
     <div class="form-row">
       <div class="form-field full-width">
-        <label class="field-label">Company Name (optional)</label>
-        <input 
-          type="text" 
+        <label class="field-label">{{ 'BILLING.COMPANY_NAME' | translate }} ({{ 'COMMON.OPTIONAL' | translate }})</label>
+        <input
+          type="text"
           formControlName="companyName"
-          placeholder="Company name"
+          placeholder="{{ 'BILLING.COMPANY_NAME' | translate }}"
           class="form-input"
+          autocomplete="organization"
         >
       </div>
     </div>
@@ -49,12 +52,13 @@
     <!-- Street Address Row -->
     <div class="form-row">
       <div class="form-field full-width">
-        <label class="field-label">Street Address *</label>
-        <input 
-          type="text" 
+        <label class="field-label">{{ 'BILLING.STREET_ADDRESS' | translate }} *</label>
+        <input
+          type="text"
           formControlName="streetAddress"
-          placeholder="Street Address"
+          placeholder="{{ 'BILLING.PLACEHOLDERS.STREET_ADDRESS' | translate }}"
           class="form-input"
+          autocomplete="street-address"
           [class.error]="isFieldInvalid('streetAddress')"
         >
         <div *ngIf="isFieldInvalid('streetAddress')" class="error-message">
@@ -63,37 +67,36 @@
       </div>
     </div>
 
-    <!-- Country & City Row -->
+    <!-- Country & City Row: city is free text so it fits any country (M-44) -->
     <div class="form-row">
       <div class="form-field">
         <label class="field-label">{{ 'BILLING.COUNTRY' | translate }} *</label>
-        <select 
+        <select
           formControlName="country"
           class="form-select"
+          autocomplete="country-name"
           [class.error]="isFieldInvalid('country')"
         >
           <option value="">{{ 'BILLING.PLACEHOLDERS.SELECT_COUNTRY' | translate }}</option>
-          <option *ngFor="let country of countries" [value]="country">
-            {{ country }}
+          <option *ngFor="let country of countries" [value]="country.value">
+            {{ country.labelKey | translate }}
           </option>
         </select>
         <div *ngIf="isFieldInvalid('country')" class="error-message">
           {{ getFieldError('country') }}
         </div>
       </div>
-      
+
       <div class="form-field">
         <label class="field-label">{{ 'BILLING.CITY' | translate }} *</label>
-        <select 
+        <input
+          type="text"
           formControlName="city"
-          class="form-select"
+          placeholder="{{ 'BILLING.PLACEHOLDERS.CITY' | translate }}"
+          class="form-input"
+          autocomplete="address-level2"
           [class.error]="isFieldInvalid('city')"
         >
-          <option value="">{{ 'BILLING.PLACEHOLDERS.SELECT_CITY' | translate }}</option>
-          <option *ngFor="let city of cities" [value]="city">
-            {{ city }}
-          </option>
-        </select>
         <div *ngIf="isFieldInvalid('city')" class="error-message">
           {{ getFieldError('city') }}
         </div>
@@ -103,59 +106,32 @@
     <!-- Email & Phone Row -->
     <div class="form-row">
       <div class="form-field">
-        <label class="field-label">Email Address *</label>
-        <input 
-          type="email" 
+        <label class="field-label">{{ 'BILLING.EMAIL' | translate }} *</label>
+        <input
+          type="email"
           formControlName="email"
-          placeholder="Email Address"
+          placeholder="{{ 'BILLING.EMAIL' | translate }}"
           class="form-input"
+          autocomplete="email"
           [class.error]="isFieldInvalid('email')"
         >
         <div *ngIf="isFieldInvalid('email')" class="error-message">
           {{ getFieldError('email') }}
         </div>
       </div>
-      
+
       <div class="form-field">
-        <label class="field-label">Phone *</label>
-        <input 
-          type="tel" 
+        <label class="field-label">{{ 'BILLING.PHONE' | translate }} *</label>
+        <input
+          type="tel"
           formControlName="phone"
-          placeholder="Phone number"
+          placeholder="{{ 'BILLING.PLACEHOLDERS.PHONE' | translate }}"
           class="form-input"
+          autocomplete="tel"
           [class.error]="isFieldInvalid('phone')"
         >
         <div *ngIf="isFieldInvalid('phone')" class="error-message">
           {{ getFieldError('phone') }}
-        </div>
-      </div>
-    </div>
-
-    <!-- Ship to Different Address Checkbox -->
-    <div class="checkbox-row">
-      <label class="checkbox-label">
-        <input 
-          type="checkbox" 
-          formControlName="shipToDifferentAddress"
-          class="checkbox-input"
-        >
-        <span class="checkbox-text">Ship to a different address</span>
-      </label>
-    </div>
-
-    <!-- Additional Info Section -->
-    <div class="additional-info-section">
-      <h3 class="section-title">Additional Info</h3>
-      
-      <div class="form-row">
-        <div class="form-field full-width">
-          <label class="field-label">Order Notes (Optional)</label>
-          <textarea 
-            formControlName="orderNotes"
-            placeholder="Notes about your order, e.g. special notes for delivery"
-            class="form-textarea"
-            rows="4"
-          ></textarea>
         </div>
       </div>
     </div>

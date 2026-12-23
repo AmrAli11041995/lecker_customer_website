@@ -7,6 +7,7 @@ import { Cart } from '../../../features/cart/models/cart.model';
 import { WishlistService } from '../../../shared/services/wishlist.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { TranslationService } from '../../../shared/services/translation-helper.service';
+import { AuthService } from '../../../features/auth/services/auth.service';
 
 @Component({
   selector: 'app-header',
@@ -37,15 +38,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private cartService: CartService,
     private router: Router,
     private wishlist: WishlistService,
-    private translate: TranslationService
-
+    private translate: TranslationService,
+    private auth: AuthService
   ) {
     this.selectedLanguage = this.translate.getCurrentLanguage();
   }
 
   ngOnInit() {
 
-    let cartts = localStorage.getItem('cart_items_v1');
     this.cartService.cart$
       .pipe(takeUntil(this.destroy$))
       .subscribe(cart => {
@@ -61,27 +61,38 @@ export class HeaderComponent implements OnInit, OnDestroy {
       });
 
     // Close dropdowns when clicking outside
-    document.addEventListener('click', (event) => {
-      const target = event.target as HTMLElement;
-      if (!target.closest('.nav-dropdown') && !target.closest('.language-selector')) {
-        this.isShopDropdownOpen = false;
-        this.isLanguageDropdownOpen = false;
-      }
-    });
-  }
-  isLoggedIn(): boolean {
-    return !!localStorage.getItem('token');
+    document.addEventListener('click', this.outsideClickListener);
   }
 
-  signOut() {
-    const currentLang = localStorage.getItem('lang') || 'de';
-    this.cartService.clearCart();
-    this.wishlist.clear();
-    localStorage.clear();
-    localStorage.setItem('lang', currentLang);
+  private outsideClickListener = (event: MouseEvent) => {
+    const target = event.target as HTMLElement;
+    if (!target.closest('.nav-dropdown') && !target.closest('.language-selector')) {
+      this.isShopDropdownOpen = false;
+      this.isLanguageDropdownOpen = false;
+    }
+  };
+
+  /** Valid, unexpired JWT only (M-41). */
+  isLoggedIn(): boolean {
+    return this.auth.isLoggedIn();
+  }
+
+  /** Guests: go to the login page. Nothing is cleared (M-40). */
+  signIn() {
+    this.closeMobileMenu();
     this.router.navigate(['/auth/login']);
   }
+
+  /** Logged-in customers: end the session and clear this customer's cart and wishlist. */
+  signOut() {
+    this.cartService.clearCart();
+    this.wishlist.clear();
+    this.auth.clearSession();
+    this.router.navigate(['/auth/login']);
+  }
+
   ngOnDestroy() {
+    document.removeEventListener('click', this.outsideClickListener);
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -122,13 +133,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   selectLanguage(language: string) {
-    //  this.selectedLanguage = currentLang;
-
-    // this.isLanguageDropdownOpen = false;
-    // const langCode = language === 'DE' ? 'de' : 'en';
-    // this.translate.use(langCode);
-    this.translate.switchLanguage();
-    this.selectedLanguage = this.translate.getCurrentLanguage();
+    this.isLanguageDropdownOpen = false;
+    // switchLanguage() toggles, so only call it when a different language was picked.
+    if (language.toLowerCase() !== (this.selectedLanguage || '').toLowerCase()) {
+      this.translate.switchLanguage();
+      this.selectedLanguage = this.translate.getCurrentLanguage();
+    }
   }
 
 }

@@ -45,13 +45,13 @@ export class SearchBarComponent implements OnInit, OnDestroy {
   }
 
   sortOptions = [
-    { value: 'All', label: 'All' },
-    { value: 'Latest', label: 'Latest' },
-    { value: 'Price Low to High', label: 'Price Low to High' },
-    { value: 'Price High to Low', label: 'Price High to Low' },
-    { value: 'Rating', label: 'Rating' },
-    { value: 'Name A-Z', label: 'Name A-Z' },
-    { value: 'Name Z-A', label: 'Name Z-A' }
+    { value: 'All', label: 'SEARCH_BAR.SORT.ALL' },
+    { value: 'Latest', label: 'SEARCH_BAR.SORT.LATEST' },
+    { value: 'Price Low to High', label: 'SEARCH_BAR.SORT.PRICE_LOW_HIGH' },
+    { value: 'Price High to Low', label: 'SEARCH_BAR.SORT.PRICE_HIGH_LOW' },
+    { value: 'Rating', label: 'SEARCH_BAR.SORT.RATING' },
+    { value: 'Name A-Z', label: 'SEARCH_BAR.SORT.NAME_AZ' },
+    { value: 'Name Z-A', label: 'SEARCH_BAR.SORT.NAME_ZA' }
   ];
 
   categories :Category[] = [];

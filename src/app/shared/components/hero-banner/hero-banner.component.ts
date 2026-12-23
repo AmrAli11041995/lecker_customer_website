@@ -1,9 +1,9 @@
+import { fileUrl } from '../../utils/api.utils';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 import { PostService } from '../../services/post.service';
 import { Router } from '@angular/router';
-import { environment } from '../../../../environments/environment.development';
 
 @Component({
   selector: 'app-hero-banner',
@@ -20,7 +20,7 @@ export class HeroBannerComponent implements OnInit, OnDestroy {
   };
 
   private countdownInterval: any;
-  fileBaseURL = environment.fileBaseURL;
+  imageUrl = fileUrl;
   constructor(private postService: PostService, private router: Router) {
 
   }

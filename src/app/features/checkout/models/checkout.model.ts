@@ -35,6 +35,8 @@ export interface OrderItem {
   quantity: number;
   subtotal: number;
   discount: number;
+  /** Minimum quantity per order line (K3); 1 when the product has none. */
+  minimumOrder?: number;
 }
 
 export interface CheckoutData {

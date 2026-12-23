@@ -1,24 +1,25 @@
 <div class="cart-total-container">
   <h3 class="cart-total-title">{{ 'CART_TOTAL.TITLE' | translate }}</h3>
-  
+
   <div class="total-details">
     <div class="total-row">
       <span class="total-label">{{ 'CART_TOTAL.SUBTOTAL' | translate }}:</span>
-      <span class="total-value">${{ subtotal.toFixed(2) }}</span>
+      <span class="total-value">{{ subtotal | currency:'EUR' }}</span>
     </div>
-    
+
     <div class="total-row">
       <span class="total-label">{{ 'CART_TOTAL.SHIPPING' | translate }}:</span>
-      <span class="total-value">{{ getShippingText() }}</span>
+      <span class="total-value" *ngIf="shipping > 0">{{ shipping | currency:'EUR' }}</span>
+      <span class="total-value shipping-note" *ngIf="shipping <= 0">{{ 'SHIPPING_NOTE' | translate }}</span>
     </div>
-    
+
     <div class="total-row total-final">
       <span class="total-label">{{ 'CART_TOTAL.TOTAL' | translate }}:</span>
-      <span class="total-value">${{ total.toFixed(2) }}</span>
+      <span class="total-value">{{ total | currency:'EUR' }}</span>
     </div>
   </div>
-  
-  <button class="checkout-btn" (click)="onProceedToCheckout()">
+
+  <button class="checkout-btn" (click)="onProceedToCheckout()" [disabled]="!canCheckout">
     {{ 'CART_TOTAL.PROCEED_TO_CHECKOUT' | translate }}
   </button>
 </div>

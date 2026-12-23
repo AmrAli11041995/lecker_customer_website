@@ -162,3 +162,16 @@
     font-size: 14px;
   }
 }
+
+.shipping-note {
+  font-size: 12px;
+  font-weight: 400;
+  color: #6b7280;
+  text-align: right;
+  max-width: 60%;
+}
+
+.checkout-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

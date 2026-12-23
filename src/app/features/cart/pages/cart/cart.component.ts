@@ -8,11 +8,13 @@ import { Cart, CartItem } from '../../models/cart.model';
 import { CartTableComponent } from '../../components/cart-table/cart-table.component';
 import { CartTotalComponent } from '../../components/cart-total/cart-total.component';
 import { ProductService } from '../../../products/services/product.service';
+import { QuantityNoticeService } from '../../../../shared/services/quantity-notice.service';
+import { QuantityAdjustment } from '../../../../shared/components/quantity-selector/quantity-selector.component';
 
 @Component({
   selector: 'app-cart',
   standalone: true,
-  imports: [CommonModule, CartTableComponent, CartTotalComponent, TranslateModule, ],
+  imports: [CommonModule, CartTableComponent, CartTotalComponent, TranslateModule],
   templateUrl: './cart.component.html',
   styleUrl: './cart.component.scss'
 })
@@ -30,6 +32,7 @@ export class CartComponent implements OnInit, OnDestroy {
   constructor(
     private cartService: CartService,
     private productService: ProductService,
+    private quantityNotice: QuantityNoticeService,
     private router: Router
   ) { }
 
@@ -38,22 +41,28 @@ export class CartComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe(cart => {
         this.cart = cart;
-         let ids = cart.items.map(x=>x.productId.toString());
-     this.productService.GetProductsPackageList({ids:ids}).subscribe(res=>{
-      let packagesList = [...res.data];
-      cart.items.forEach(item => {
-        let foundPackage= packagesList.find(x=>x.id === item.productId.toString() && x.packageQuantity ===item.quantity  );
-        if(foundPackage)
-      item.subtotal = foundPackage.packagePrice;
-    cart.subtotal = cart.items.reduce((sum, item) => sum + item.subtotal, 0);
-    cart.shipping = cart.subtotal > 50 ? 0 : 0; // Free shipping over $50
-    cart.total = cart.subtotal + cart.shipping;
-    });
-    });
+        this.applyPackagePrices(cart);
       });
   }
 
-  
+  /** A line whose quantity equals a package quantity is charged the package price. */
+  private applyPackagePrices(cart: Cart): void {
+    const ids = cart.items.map(x => x.productId.toString());
+    if (!ids.length) {
+      return;
+    }
+    this.productService.GetProductsPackageList({ ids }).subscribe(res => {
+      const packagesList: any[] = Array.isArray(res?.data) ? res.data : [];
+      cart.items.forEach(item => {
+        const foundPackage = packagesList.find(x => x.id === item.productId.toString() && x.packageQuantity === item.quantity);
+        if (foundPackage) {
+          item.subtotal = foundPackage.packagePrice;
+        }
+      });
+      cart.subtotal = cart.items.reduce((sum, item) => sum + item.subtotal, 0);
+      cart.total = cart.subtotal + cart.shipping;
+    });
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -61,7 +70,13 @@ export class CartComponent implements OnInit, OnDestroy {
   }
 
   onQuantityChange(event: { itemId: number, quantity: number }): void {
-    this.cartService.updateQuantity(event.itemId, event.quantity);
+    const item = this.cart.items.find(i => i.id === event.itemId);
+    const result = this.cartService.updateQuantity(event.itemId, event.quantity);
+    this.quantityNotice.notify(result, item?.name ?? '');
+  }
+
+  onQuantityAdjusted(event: { item: CartItem, adjustment: QuantityAdjustment }): void {
+    this.quantityNotice.notify(event.adjustment, event.item.name);
   }
 
   onRemoveItem(itemId: number): void {
@@ -72,13 +87,9 @@ export class CartComponent implements OnInit, OnDestroy {
     this.router.navigate(['/products']);
   }
 
-  onUpdateCart(): void {
-    // Cart is automatically updated via the service
-    console.log('Cart updated');
-  }
-
-
   onProceedToCheckout(): void {
-    this.router.navigate(['/checkout']);
+    if (this.cart.items.length) {
+      this.router.navigate(['/checkout']);
+    }
   }
 }
